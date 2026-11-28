@@ -1,0 +1,4361 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VocabLab — Synonym & Antonym Studio</title>
+  <style>
+    /* ==================== DESIGN TOKENS ==================== */
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --surface-hover: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: rgba(79, 70, 229, 0.1);
+      --primary-border: rgba(79, 70, 229, 0.25);
+
+      --syn-bg: #eff6ff;
+      --syn-text: #1d4ed8;
+      --syn-border: #dbeafe;
+
+      --ant-bg: #fff1f2;
+      --ant-text: #be123c;
+      --ant-border: #ffe4e6;
+
+      --success: #10b981;
+      --success-hover: #059669;
+      --success-soft: rgba(16, 185, 129, 0.12);
+      --success-text: #047857;
+
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.1);
+      --danger-text: #b91c1c;
+
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.12);
+      --warning-text: #b45309;
+
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.18);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --transition: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-subtle: #1e293b;
+      --surface-hover: #172033;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --primary-soft: rgba(99, 102, 241, 0.16);
+      --primary-border: rgba(99, 102, 241, 0.35);
+
+      --syn-bg: rgba(59, 130, 246, 0.14);
+      --syn-text: #93c5fd;
+      --syn-border: rgba(59, 130, 246, 0.25);
+
+      --ant-bg: rgba(244, 63, 94, 0.14);
+      --ant-text: #fda4af;
+      --ant-border: rgba(244, 63, 94, 0.25);
+
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --success-text: #6ee7b7;
+
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --danger-text: #fca5a5;
+
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --warning-text: #fcd34d;
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.7);
+    }
+
+    /* ==================== BASE RESET ==================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", "Hind Siliguri", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* ==================== HEADER ==================== */
+    .app-header {
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 68px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), #7c3aed);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .mode-nav {
+      display: flex;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: none;
+      background: transparent;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .nav-btn:hover {
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-progress {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .header-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    /* ==================== LAYOUT & CARDS ==================== */
+    .main-content {
+      padding-top: 28px;
+      padding-bottom: 72px;
+    }
+
+    .view,
+    .exam-subview {
+      display: none;
+      animation: fadeUp 0.22s ease;
+    }
+
+    .view.active,
+    .exam-subview.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 22px 24px;
+      margin-bottom: 18px;
+    }
+
+    /* ==================== BUTTONS ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      font-family: inherit;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    .btn-lg {
+      padding: 12px 28px;
+      font-size: 0.98rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: var(--success-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      border-color: rgba(239, 68, 68, 0.3);
+      color: var(--danger);
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: var(--danger-soft);
+    }
+
+    /* ==================== LEARNING MODE ==================== */
+    .hero-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .kpi-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      min-width: 96px;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .kpi-value {
+      display: inline-block;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .kpi-value.accent {
+      color: var(--primary);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #7c3aed);
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Toolbar */
+    .toolbar-card {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .toolbar-top {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 10px 14px 10px 40px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.93rem;
+      font-family: inherit;
+      outline: none;
+      transition: all var(--transition);
+    }
+
+    .search-wrap input:focus {
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 13px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .seg-btn:hover {
+      color: var(--text);
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* Alphabet strip */
+    .alpha-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+
+    .alpha-btn {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .alpha-btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .alpha-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .alpha-btn:disabled {
+      opacity: 0.25;
+      cursor: default;
+    }
+
+    .toolbar-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch {
+      position: relative;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border-strong);
+      border-radius: 999px;
+      transition: background var(--transition);
+    }
+
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform var(--transition);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .switch input:checked + .switch-slider {
+      background: var(--primary);
+    }
+
+    .switch input:checked + .switch-slider::before {
+      transform: translateX(16px);
+    }
+
+    .bulk-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Vocabulary Table */
+    .table-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .table-statusbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 11px 22px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface-hover);
+    }
+
+    .statusbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .storage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+    }
+
+    .storage-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .storage-pill.saving {
+      color: var(--primary-hover);
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+    }
+
+    .storage-pill.saving .storage-dot {
+      background: var(--primary);
+      transform: scale(1.45);
+    }
+
+    .storage-pill.unavailable {
+      color: var(--warning-text);
+      border-color: rgba(245, 158, 11, 0.35);
+      background: var(--warning-soft);
+    }
+
+    .storage-pill.unavailable .storage-dot {
+      background: var(--warning);
+    }
+
+    .vocab-list-header {
+      display: grid;
+      grid-template-columns: 64px 1.15fr 1.45fr 1.45fr;
+      gap: 16px;
+      padding: 12px 22px;
+      background: var(--surface-subtle);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .vocab-row {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 64px 1.15fr 1.45fr 1.45fr;
+      gap: 16px;
+      padding: 15px 22px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      transition: background var(--transition), transform 0.16s ease, opacity 0.24s ease;
+    }
+
+    .vocab-row > div {
+      position: relative;
+      z-index: 1;
+    }
+
+    .vocab-row:hover {
+      background: var(--surface-hover);
+    }
+
+    .vocab-row:last-child {
+      border-bottom: none;
+    }
+
+    .vocab-row.completed {
+      background: color-mix(in srgb, var(--primary-soft) 45%, var(--surface));
+    }
+
+    .vocab-row.completed:hover {
+      background: color-mix(in srgb, var(--primary-soft) 65%, var(--surface));
+    }
+
+    /* Custom Checkbox */
+    .custom-check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      width: 24px;
+      height: 24px;
+    }
+
+    .custom-check input {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .check-box {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      transition: all var(--transition);
+    }
+
+    .custom-check:hover .check-box,
+    .vocab-row:hover .check-box {
+      border-color: var(--primary);
+    }
+
+    .custom-check input:checked + .check-box {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .custom-check input:focus-visible + .check-box {
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .check-box svg {
+      opacity: 0;
+      transform: scale(0.6);
+      transition: all 0.16s ease;
+    }
+
+    .custom-check input:checked + .check-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .word-cell-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .word-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      transition: color 0.22s ease;
+    }
+
+    .speak-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      opacity: 0.7;
+      transition: all var(--transition);
+    }
+
+    .speak-btn:hover {
+      opacity: 1;
+      background: var(--surface-subtle);
+      color: var(--primary);
+    }
+
+    .word-meaning {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      transition: filter 0.18s ease;
+    }
+
+    .chip {
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+    }
+
+    .chip-syn {
+      background: var(--syn-bg);
+      color: var(--syn-text);
+      border-color: var(--syn-border);
+    }
+
+    .chip-ant {
+      background: var(--ant-bg);
+      color: var(--ant-text);
+      border-color: var(--ant-border);
+    }
+
+    .chip-empty {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .hide-answers .chip-list {
+      filter: blur(6px);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .hide-answers .col-syn:hover .chip-list,
+    .hide-answers .col-ant:hover .chip-list,
+    .hide-answers .peeked .chip-list {
+      filter: blur(0);
+    }
+
+    .empty-state {
+      padding: 52px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state p {
+      margin-top: 8px;
+      font-size: 0.95rem;
+    }
+
+    /* ==================== EXAM CONFIG ==================== */
+    .config-card {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .config-header {
+      margin-bottom: 24px;
+    }
+
+    .config-header h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .alert {
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .alert-warning {
+      background: var(--warning-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--warning-text);
+    }
+
+    .alert-resume {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--text);
+    }
+
+    .alert-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .alert-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .alert-desc {
+      font-size: 0.86rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .exam-history-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 0.85rem;
+    }
+
+    .exam-history-metrics {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      color: var(--text-secondary);
+    }
+
+    .exam-history-metrics strong {
+      color: var(--text);
+    }
+
+    .config-section {
+      margin-bottom: 24px;
+    }
+
+    .section-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .mode-option {
+      position: relative;
+    }
+
+    .mode-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .mode-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      height: 100%;
+      background: var(--surface);
+      transition: all var(--transition);
+    }
+
+    .mode-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    .mode-option input:checked + .mode-card {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .mode-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mode-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+
+    .mode-icon {
+      color: var(--text-muted);
+    }
+
+    .mode-option input:checked + .mode-card .mode-icon {
+      color: var(--primary);
+    }
+
+    .mode-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .eligibility-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+    }
+
+    .count-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .count-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .count-slider {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .count-number {
+      width: 82px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+
+    .count-number:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .preset-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .config-footer {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+
+    /* ==================== ACTIVE EXAM ==================== */
+    #exam-active {
+      max-width: 740px;
+      margin: 0 auto;
+    }
+
+    .exam-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      margin-bottom: 14px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .exam-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .exam-timer {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .exam-progress-text {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .exam-progress-track {
+      margin-bottom: 16px;
+    }
+
+    .question-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .q-dot {
+      min-width: 34px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all var(--transition);
+    }
+
+    .q-dot:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .q-dot.answered {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .q-dot.current {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+    }
+
+    .question-card {
+      padding: 32px;
+    }
+
+    .question-card.q-anim {
+      animation: questionPop 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes questionPop {
+      from { opacity: 0; transform: translateY(7px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .question-prompt-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .question-word-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .question-word {
+      font-size: 2.25rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .question-meaning {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-top: 6px;
+    }
+
+    .input-group {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .input-group label {
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .answer-input {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 1.05rem;
+      font-family: inherit;
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: all var(--transition);
+    }
+
+    .answer-input:focus {
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .dual-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .input-hint {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    kbd {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 0.76rem;
+      font-family: inherit;
+      font-weight: 600;
+    }
+
+    .question-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .question-nav-right {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* ==================== BADGES & RESULTS ==================== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge-primary {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-success {
+      background: var(--success-soft);
+      color: var(--success-text);
+    }
+
+    .badge-danger {
+      background: var(--danger-soft);
+      color: var(--danger-text);
+    }
+
+    .badge-warning {
+      background: var(--warning-soft);
+      color: var(--warning-text);
+    }
+
+    .badge-muted {
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+    }
+
+    .results-hero {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      flex-wrap: wrap;
+      padding: 28px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 136px;
+      height: 136px;
+      flex-shrink: 0;
+    }
+
+    .ring-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: var(--surface-subtle);
+      stroke-width: 10;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-pct {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .score-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .results-summary {
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .results-summary h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .result-score-line {
+      font-size: 0.98rem;
+      margin: 4px 0 14px;
+      color: var(--text-secondary);
+    }
+
+    .result-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .results-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .review-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: 12px;
+      padding: 16px 18px;
+      background: var(--surface);
+    }
+
+    .review-item.status-correct {
+      border-left-color: var(--success);
+    }
+
+    .review-item.status-incorrect {
+      border-left-color: var(--danger);
+    }
+
+    .review-item.status-unanswered {
+      border-left-color: var(--text-muted);
+    }
+
+    .review-item.status-partial {
+      border-left-color: var(--warning);
+    }
+
+    .review-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .review-word {
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .review-meaning {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-left: 6px;
+    }
+
+    .review-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .review-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 14px;
+    }
+
+    .review-box-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    /* ==================== MODAL & TOAST ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 100;
+      animation: fadeIn 0.15s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      max-width: 420px;
+      width: 100%;
+      padding: 24px;
+      animation: modalIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-msg {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 22px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 110;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--text);
+      color: var(--surface);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      animation: slideInRight 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 768px) {
+      .hero-stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header-progress {
+        display: none;
+      }
+
+      .vocab-list-header {
+        display: none;
+      }
+
+      .vocab-row {
+        grid-template-columns: 36px 1fr;
+        gap: 8px 12px;
+        padding: 14px 16px;
+      }
+
+      .vocab-check-wrap {
+        grid-row: 1 / span 3;
+        align-self: start;
+        padding-top: 2px;
+      }
+
+      .col-syn::before {
+        content: "Synonyms";
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .col-ant::before {
+        content: "Antonyms";
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .mode-grid,
+      .dual-inputs {
+        grid-template-columns: 1fr;
+      }
+
+      .question-card {
+        padding: 22px 18px;
+      }
+
+      .question-word {
+        font-size: 1.7rem;
+      }
+
+      .results-hero {
+        justify-content: center;
+        text-align: center;
+      }
+
+      .result-badges,
+      .results-actions {
+        justify-content: center;
+      }
+    }
+
+    /* ==================== PURPLE / BLACK VISUAL REFRESH ==================== */
+    :root {
+      --bg: #08070d;
+      --surface: #100e17;
+      --surface-subtle: #181421;
+      --surface-hover: #201a2c;
+      --border: #2b2338;
+      --border-strong: #49365f;
+      --text: #f5f0ff;
+      --text-secondary: #c4b8d6;
+      --text-muted: #9185a4;
+      --primary: #a855f7;
+      --primary-hover: #c084fc;
+      --primary-soft: rgba(168, 85, 247, .13);
+      --primary-border: rgba(192, 132, 252, .34);
+      --syn-bg: rgba(59, 130, 246, .12);
+      --syn-text: #9cc7ff;
+      --syn-border: rgba(96, 165, 250, .2);
+      --ant-bg: rgba(244, 63, 94, .11);
+      --ant-text: #ff9cac;
+      --ant-border: rgba(251, 113, 133, .2);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, .12);
+      --success-text: #6ee7b7;
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, .12);
+      --danger-text: #fda4af;
+      --warning-soft: rgba(251, 191, 36, .12);
+      --warning-text: #fcd34d;
+      --shadow-xs: 0 2px 8px rgba(0,0,0,.22);
+      --shadow-sm: 0 8px 24px rgba(0,0,0,.22);
+      --shadow-md: 0 16px 40px rgba(0,0,0,.34);
+      --shadow-lg: 0 28px 80px rgba(0,0,0,.55);
+      --radius-sm: 10px;
+      --radius-md: 15px;
+      --radius-lg: 20px;
+      --transition: .22s cubic-bezier(.2,.8,.2,1);
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f1fa;
+      --surface: #fff;
+      --surface-subtle: #f2edf8;
+      --surface-hover: #f8f4fc;
+      --border: #e5dced;
+      --border-strong: #cbb9dc;
+      --text: #1d1428;
+      --text-secondary: #554663;
+      --text-muted: #796b88;
+      --primary: #8b35d6;
+      --primary-hover: #7426bd;
+      --primary-soft: rgba(139, 53, 214, .1);
+      --primary-border: rgba(139, 53, 214, .25);
+      --syn-bg: #edf5ff;
+      --syn-text: #245eaa;
+      --syn-border: #d8e9ff;
+      --ant-bg: #fff0f2;
+      --ant-text: #b72e4b;
+      --ant-border: #ffe0e6;
+      --success: #10a875;
+      --success-soft: rgba(16,168,117,.1);
+      --success-text: #087a55;
+      --danger: #dc4962;
+      --danger-soft: rgba(220,73,98,.1);
+      --danger-text: #b52e48;
+      --warning-soft: rgba(217,145,20,.12);
+      --warning-text: #96600b;
+      --shadow-xs: 0 2px 8px rgba(44,20,64,.05);
+      --shadow-sm: 0 8px 24px rgba(44,20,64,.06);
+      --shadow-md: 0 16px 40px rgba(44,20,64,.1);
+      --shadow-lg: 0 28px 80px rgba(44,20,64,.16);
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse at 12% -8%, rgba(147, 51, 234, .18), transparent 34rem),
+        radial-gradient(ellipse at 92% 18%, rgba(91, 33, 182, .11), transparent 30rem),
+        var(--bg);
+      background-attachment: fixed;
+    }
+    .app-header {
+      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      border-bottom-color: color-mix(in srgb, var(--primary) 20%, var(--border));
+      box-shadow: 0 8px 30px rgba(0,0,0,.12);
+    }
+    .brand-logo {
+      border-radius: 13px;
+      background: linear-gradient(145deg, #c084fc, #7e22ce 65%, #4c1d95);
+      box-shadow: 0 0 28px rgba(168,85,247,.32);
+    }
+    .brand h1 { letter-spacing: -.045em; }
+    .mode-nav {
+      border-radius: 13px;
+      background: rgba(168,85,247,.07);
+      border-color: var(--border);
+    }
+    .nav-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, #9333ea, #6b21a8);
+      box-shadow: 0 5px 18px rgba(147,51,234,.3);
+    }
+    .card {
+      border-color: color-mix(in srgb, var(--primary) 15%, var(--border));
+      border-radius: 20px;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(12px);
+      transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+    }
+    .card:hover {
+      border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+    }
+    .hero-title { font-size: clamp(1.35rem, 2vw, 1.8rem); letter-spacing: -.045em; }
+    .kpi-card {
+      min-width: 104px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, var(--surface-subtle), color-mix(in srgb, var(--surface) 70%, var(--primary-soft)));
+    }
+    .kpi-value.accent { color: #c084fc; }
+    .kpi-value.bump {
+      animation: kpiBump 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes kpiBump {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.18); color: #e9d5ff; }
+      100% { transform: scale(1); }
+    }
+    .progress-track { height: 9px; background: rgba(168,85,247,.12); }
+    .progress-fill { background: linear-gradient(90deg, #7e22ce, #c084fc, #e9d5ff); box-shadow: 0 0 16px rgba(168,85,247,.38); }
+    .toolbar-card { gap: 17px; }
+    .search-wrap input {
+      min-height: 46px;
+      padding-right: 44px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+    }
+    .clear-search-btn {
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 21px;
+      line-height: 1;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: .18s ease;
+    }
+    .clear-search-btn.visible { opacity: 1; pointer-events: auto; }
+    .clear-search-btn:hover { color: var(--text); background: var(--primary-soft); }
+    .segmented { border-radius: 12px; padding: 4px; }
+    .seg-btn { border-radius: 9px; padding: 8px 14px; }
+    .seg-btn.active { color: #fff; background: #7e22ce; box-shadow: 0 3px 12px rgba(126,34,206,.24); }
+    .alpha-btn { border-radius: 8px; }
+    .alpha-btn.active { background: #9333ea; box-shadow: 0 4px 12px rgba(147,51,234,.28); }
+    .btn { border-radius: 11px; transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .btn-primary { background: linear-gradient(135deg, #9333ea, #6b21a8); box-shadow: 0 5px 18px rgba(147,51,234,.25); }
+    .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #a855f7, #7e22ce); box-shadow: 0 8px 24px rgba(147,51,234,.35); }
+    .btn-secondary { background: var(--surface-subtle); border-color: var(--border); }
+    .btn-danger-ghost { border-color: rgba(251,113,133,.3); }
+    .table-card { overflow: hidden; }
+    .table-statusbar { padding: 14px 22px; }
+    .vocab-list-header {
+      grid-template-columns: minmax(170px,1.15fr) minmax(180px,1.45fr) minmax(180px,1.45fr) 54px;
+      align-items: center;
+      background: color-mix(in srgb, var(--surface-subtle) 80%, var(--primary-soft));
+    }
+    .vocab-list-header .done-heading { text-align: center; }
+    .vocab-row {
+      grid-template-columns: minmax(170px,1.15fr) minmax(180px,1.45fr) minmax(180px,1.45fr) 54px;
+      padding: 17px 22px;
+      animation: rowEnter .42s both cubic-bezier(.2,.8,.2,1);
+      animation-delay: calc(min(var(--row-index, 0), 12) * 22ms);
+      transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 0.24s ease,
+        height 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+        padding 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes rowEnter {
+      from { opacity: 0; transform: translateY(9px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .vocab-row:active {
+      transform: scale(0.996);
+    }
+    .vocab-row::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      bottom: 10px;
+      width: 3.5px;
+      border-radius: 0 4px 4px 0;
+      background: linear-gradient(180deg, #d8b4fe, #9333ea);
+      transform: scaleY(0);
+      opacity: 0;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .vocab-row.completed::before {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+    .vocab-row::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        105deg,
+        transparent 0%,
+        rgba(192, 132, 252, 0.2) 45%,
+        rgba(168, 85, 247, 0.08) 55%,
+        transparent 100%
+      );
+      transform: translateX(-110%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .vocab-row.just-completed::after {
+      animation: rowShimmer 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes rowShimmer {
+      0% { transform: translateX(-110%); opacity: 0.95; }
+      100% { transform: translateX(110%); opacity: 0; }
+    }
+    .row-ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(192, 132, 252, 0.3) 0%, rgba(168, 85, 247, 0.12) 48%, transparent 72%);
+      transform: scale(0);
+      opacity: 1;
+      pointer-events: none;
+      z-index: 0;
+      animation: rowRippleAnim 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+    @keyframes rowRippleAnim {
+      to { transform: scale(1); opacity: 0; }
+    }
+    .vocab-row.row-leaving {
+      pointer-events: none;
+      opacity: 0 !important;
+      transform: translateX(22px) !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      border-bottom-width: 0 !important;
+    }
+    .vocab-row:hover { background: color-mix(in srgb, var(--primary-soft) 55%, var(--surface)); }
+    .vocab-row.completed { background: color-mix(in srgb, var(--primary-soft) 55%, var(--surface)); }
+    .vocab-row.completed .word-title { color: #d8b4fe; }
+    [data-theme="light"] .vocab-row.completed .word-title { color: #6b21a8; }
+    .vocab-check-wrap { grid-column: 4; grid-row: 1; justify-self: center; }
+    .custom-check { width: 30px; height: 30px; }
+    .check-box {
+      width: 25px; height: 25px; border-radius: 9px;
+      border-color: var(--border-strong);
+      background: color-mix(in srgb, var(--surface-subtle) 85%, transparent);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, border-color 0.22s ease, box-shadow 0.24s ease;
+    }
+    .check-box::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 12px;
+      border: 2px solid #c084fc;
+      opacity: 0;
+      transform: scale(0.75);
+      pointer-events: none;
+    }
+    .check-box svg polyline {
+      stroke-dasharray: 26;
+      stroke-dashoffset: 26;
+      transition: stroke-dashoffset 0.2s ease;
+    }
+    .custom-check input:checked + .check-box {
+      background: linear-gradient(135deg, #a855f7, #7e22ce);
+      border-color: #c084fc;
+      box-shadow: 0 0 17px rgba(168,85,247,.35);
+    }
+    .custom-check input:checked + .check-box svg polyline {
+      stroke-dashoffset: 0;
+    }
+    .vocab-row:hover .check-box {
+      transform: scale(1.07);
+    }
+    .vocab-row.just-completed .check-box {
+      animation: checkBoxPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .vocab-row.just-completed .check-box::after {
+      animation: checkBurst 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .vocab-row.just-completed .check-box svg polyline {
+      animation: checkDraw 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+    }
+    .vocab-row.just-uncompleted .check-box {
+      animation: checkUnpop 0.24s ease;
+    }
+    @keyframes checkBoxPop {
+      0% { transform: scale(1); }
+      30% { transform: scale(0.78); }
+      68% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    @keyframes checkUnpop {
+      0% { transform: scale(1); }
+      45% { transform: scale(0.85); }
+      100% { transform: scale(1); }
+    }
+    @keyframes checkBurst {
+      0% { opacity: 0.8; transform: scale(0.8); }
+      100% { opacity: 0; transform: scale(1.9); }
+    }
+    @keyframes checkDraw {
+      from { stroke-dashoffset: 26; }
+      to { stroke-dashoffset: 0; }
+    }
+    .check-box svg { width: 15px; height: 15px; }
+    .word-title { font-size: 1.03rem; }
+    .chip { border-radius: 8px; padding: 4px 10px; transition: transform .18s ease, filter .18s ease; }
+    .chip:hover { transform: translateY(-2px); filter: brightness(1.12); }
+    .question-card, .config-card { border-radius: 22px; }
+    .mode-card { border-radius: 15px; }
+    .mode-option input:checked + .mode-card { border-color: #b56bf4; box-shadow: 0 0 0 1px #9333ea, 0 8px 24px rgba(147,51,234,.13); }
+    .answer-input { border-radius: 13px; }
+    .q-dot { border-radius: 10px; }
+    .q-dot.current { background: linear-gradient(135deg, #9333ea, #6b21a8); border-color: #a855f7; }
+    .results-hero { border-radius: 22px; }
+    .review-item { border-radius: 14px; }
+    .modal-box { border-radius: 20px; }
+    .toast { border: 1px solid var(--border-strong); border-left: 3px solid var(--primary); border-radius: 12px; }
+    .view.active, .exam-subview.active { animation: viewReveal .38s cubic-bezier(.2,.8,.2,1); }
+    @keyframes viewReveal {
+      from { opacity: 0; transform: translateY(12px) scale(.995); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    button:focus-visible, input:focus-visible { outline: 2px solid #c084fc; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+    @media (max-width: 768px) {
+      .vocab-row { grid-template-columns: minmax(0,1fr) 40px; gap: 10px 12px; }
+      .vocab-check-wrap { grid-column: 2; grid-row: 1; justify-self: end; padding: 0; }
+      .col-word { grid-column: 1; grid-row: 1; min-width: 0; }
+      .col-syn { grid-column: 1 / -1; grid-row: 2; }
+      .col-ant { grid-column: 1 / -1; grid-row: 3; }
+      .toolbar-top { align-items: stretch; }
+      .search-wrap { min-width: 100%; }
+      .bulk-actions { width: 100%; }
+      .bulk-actions .btn { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            <path d="M8 7h6"/>
+            <path d="M8 11h8"/>
+          </svg>
+        </div>
+        <div>
+          <h1>VocabLab</h1>
+          <p class="brand-subtitle">Synonym &amp; Antonym Studio</p>
+        </div>
+      </div>
+
+      <nav class="mode-nav" aria-label="Primary Navigation">
+        <button id="nav-learning" class="nav-btn active" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+          Learning Mode
+        </button>
+        <button id="nav-exam" class="nav-btn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+          Exam Mode
+        </button>
+      </nav>
+
+      <div class="header-right">
+        <div class="header-progress tabular">
+          <span class="header-dot"></span>
+          <span id="global-progress-text">0 / 0 Studied</span>
+        </div>
+        <button id="btn-theme-toggle" class="icon-btn" type="button" title="Toggle Dark/Light Theme" aria-label="Toggle Dark or Light Theme">
+          <svg id="icon-sun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== LEARNING MODE ==================== -->
+    <section id="learning-view" class="view active">
+      <div class="card">
+        <div class="hero-stats-grid">
+          <div>
+            <h2 class="hero-title">Vocabulary Revision &amp; Mastery</h2>
+            <p class="muted">
+              Click anywhere on a word row to tick it as mastered. Exams are generated strictly from your ticked words.
+            </p>
+          </div>
+          <div class="kpi-row tabular">
+            <div class="kpi-card">
+              <span class="kpi-label">Completed</span>
+              <span id="stat-completed" class="kpi-value accent">0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Remaining</span>
+              <span id="stat-remaining" class="kpi-value">0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Total</span>
+              <span id="stat-total" class="kpi-value">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-header tabular">
+          <span>Overall Mastery</span>
+          <span id="learning-progress-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="learning-progress-bar" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="card toolbar-card">
+        <div class="toolbar-top">
+          <div class="search-wrap">
+            <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              placeholder="Search English word, Bengali meaning, synonym, or antonym..."
+              autocomplete="off"
+            />
+            <button id="btn-clear-search" class="clear-search-btn" type="button" aria-label="Clear search" title="Clear search">×</button>
+          </div>
+
+          <div class="segmented" role="group" aria-label="Filter completion status">
+            <button class="seg-btn active" data-filter="all" type="button">All</button>
+            <button class="seg-btn" data-filter="completed" type="button">Completed</button>
+            <button class="seg-btn" data-filter="pending" type="button">Uncompleted</button>
+          </div>
+        </div>
+
+        <div id="alpha-bar" class="alpha-bar" aria-label="Filter by starting letter"></div>
+
+        <div class="toolbar-bottom">
+          <label class="switch-label">
+            <span class="switch">
+              <input type="checkbox" id="toggle-hide-answers" />
+              <span class="switch-slider"></span>
+            </span>
+            <span>Hide Answers (Hover or tap to peek)</span>
+          </label>
+
+          <div class="bulk-actions">
+            <button id="btn-check-visible" class="btn btn-secondary btn-sm" type="button">
+              Tick Visible
+            </button>
+            <button id="btn-uncheck-visible" class="btn btn-secondary btn-sm" type="button">
+              Untick Visible
+            </button>
+            <button id="btn-reset-progress" class="btn btn-danger-ghost btn-sm" type="button">
+              Reset All
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-statusbar tabular">
+          <span id="visible-count-text">Showing 0 words</span>
+          <div class="statusbar-right">
+            <span id="alpha-status-text"></span>
+            <span id="storage-status" class="storage-pill" title="Your ticked words and preferences are automatically persisted in browser Local Storage">
+              <span class="storage-dot"></span>
+              <span id="storage-status-text">Saved locally</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="vocab-list-header">
+          <div>Word &amp; Meaning</div>
+          <div>Synonyms</div>
+          <div>Antonyms</div>
+          <div class="done-heading">Done</div>
+        </div>
+
+        <div id="vocab-list" class="vocab-list"></div>
+
+        <div id="empty-search-state" class="empty-state hidden">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <p>No vocabulary words match your current search or filters.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== EXAM MODE ==================== -->
+    <section id="exam-view" class="view">
+      <!-- 1. Configuration -->
+      <div id="exam-config" class="exam-subview active">
+        <div class="card config-card">
+          <div class="config-header">
+            <h2>Configure Examination</h2>
+            <p class="muted">
+              Randomized written-answer examination generated exclusively from your completed words.
+            </p>
+          </div>
+
+          <div id="resume-exam-banner" class="alert alert-resume hidden">
+            <div>
+              <div class="alert-title">Unfinished Exam Saved</div>
+              <div id="resume-exam-desc" class="alert-desc">Continue where you left off.</div>
+            </div>
+            <div class="alert-actions">
+              <button id="btn-resume-exam" class="btn btn-primary btn-sm" type="button">Resume Exam</button>
+              <button id="btn-discard-exam" class="btn btn-secondary btn-sm" type="button">Discard</button>
+            </div>
+          </div>
+
+          <div id="exam-history-bar" class="exam-history-bar hidden tabular">
+            <div class="exam-history-metrics">
+              <span>Exams Taken: <strong id="hist-total">0</strong></span>
+              <span>Best Score: <strong id="hist-best">0%</strong></span>
+              <span>Last Score: <strong id="hist-last">0%</strong></span>
+            </div>
+            <button id="btn-clear-history" class="btn btn-secondary btn-sm" type="button">Clear Stats</button>
+          </div>
+
+          <div id="no-ticked-warning" class="alert alert-warning hidden">
+            <div>
+              <div class="alert-title">No completed words available</div>
+              <div class="alert-desc">Tick at least one word in Learning Mode before starting an exam.</div>
+            </div>
+            <button id="btn-go-learn-from-warning" class="btn btn-primary btn-sm" type="button">
+              Go to Learning Mode
+            </button>
+          </div>
+
+          <div class="config-section">
+            <label class="section-label">1. Select Examination Mode</label>
+            <div class="mode-grid">
+              <label class="mode-option">
+                <input type="radio" name="exam-mode" value="synonym" checked />
+                <div class="mode-card">
+                  <div class="mode-card-head">
+                    <span class="mode-title">Synonym Only</span>
+                    <svg class="mode-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12h14"/><path d="M5 17h14"/><path d="M5 7h14"/>
+                    </svg>
+                  </div>
+                  <span class="mode-desc">See a word and write a matching synonym.</span>
+                </div>
+              </label>
+
+              <label class="mode-option">
+                <input type="radio" name="exam-mode" value="antonym" />
+                <div class="mode-card">
+                  <div class="mode-card-head">
+                    <span class="mode-title">Antonym Only</span>
+                    <svg class="mode-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+                    </svg>
+                  </div>
+                  <span class="mode-desc">See a word and write an opposite meaning.</span>
+                </div>
+              </label>
+
+              <label class="mode-option">
+                <input type="radio" name="exam-mode" value="mixed" />
+                <div class="mode-card">
+                  <div class="mode-card-head">
+                    <span class="mode-title">Mixed Mode</span>
+                    <svg class="mode-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/>
+                    </svg>
+                  </div>
+                  <span class="mode-desc">Randomly assigns synonym or antonym per question.</span>
+                </div>
+              </label>
+
+              <label class="mode-option">
+                <input type="radio" name="exam-mode" value="both" />
+                <div class="mode-card">
+                  <div class="mode-card-head">
+                    <span class="mode-title">Both</span>
+                    <svg class="mode-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="8" height="18" x="3" y="3" rx="1"/><rect width="8" height="18" x="13" y="3" rx="1"/>
+                    </svg>
+                  </div>
+                  <span class="mode-desc">Write BOTH synonym and antonym for each word.</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="config-section">
+            <div class="eligibility-bar tabular">
+              <span>Eligible ticked words for selected mode</span>
+              <strong id="eligible-count">0</strong>
+            </div>
+
+            <label class="section-label" for="question-count-input">
+              2. Number of Questions
+            </label>
+            <div class="count-row">
+              <div class="count-input-wrap">
+                <input type="range" id="question-count-slider" class="count-slider" min="1" max="10" value="10" />
+                <input type="number" id="question-count-input" class="count-number tabular" min="1" value="10" />
+              </div>
+              <div class="preset-btns">
+                <button type="button" class="btn btn-secondary btn-sm preset-btn" data-count="5">5</button>
+                <button type="button" class="btn btn-secondary btn-sm preset-btn" data-count="10">10</button>
+                <button type="button" class="btn btn-secondary btn-sm preset-btn" data-count="20">20</button>
+                <button type="button" class="btn btn-secondary btn-sm preset-btn" data-count="max">Max</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="config-section">
+            <label class="switch-label">
+              <span class="switch">
+                <input type="checkbox" id="toggle-show-meaning-hint" />
+                <span class="switch-slider"></span>
+              </span>
+              <span>Show Bengali meaning as a hint during exam</span>
+            </label>
+          </div>
+
+          <div class="config-footer">
+            <button id="btn-start-exam" class="btn btn-primary btn-lg" type="button">
+              Start Examination &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Active Exam -->
+      <div id="exam-active" class="exam-subview">
+        <div class="exam-topbar card">
+          <div class="exam-meta">
+            <span id="exam-mode-badge" class="badge badge-primary">Synonym Only</span>
+            <span id="exam-progress-label" class="exam-progress-text tabular">Question 1 of 10</span>
+            <span class="exam-timer tabular">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+              <span id="exam-timer-text">00:00</span>
+            </span>
+          </div>
+          <button id="btn-quit-exam" class="btn btn-secondary btn-sm" type="button">
+            Exit Exam
+          </button>
+        </div>
+
+        <div class="progress-track exam-progress-track">
+          <div id="exam-progress-bar" class="progress-fill" style="width: 0%"></div>
+        </div>
+
+        <div id="question-dots" class="question-dots" aria-label="Question Navigator"></div>
+
+        <div id="question-card" class="card question-card">
+          <div id="question-type-label" class="question-prompt-tag">Write a Synonym</div>
+          <div class="question-word-row">
+            <h2 id="question-word" class="question-word">accept</h2>
+            <button id="btn-speak-question" class="speak-btn" type="button" title="Pronounce word" aria-label="Pronounce word">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+            </button>
+          </div>
+          <p id="question-meaning" class="question-meaning hidden"></p>
+
+          <form id="question-form" autocomplete="off">
+            <div id="single-input-group" class="input-group">
+              <label id="single-input-label" for="answer-single">Your Written Answer</label>
+              <input
+                type="text"
+                id="answer-single"
+                class="answer-input"
+                placeholder="Type your answer here..."
+              />
+            </div>
+
+            <div id="dual-input-group" class="dual-inputs hidden">
+              <div class="input-group">
+                <label for="answer-both-syn">Synonym</label>
+                <input
+                  type="text"
+                  id="answer-both-syn"
+                  class="answer-input"
+                  placeholder="Write a synonym..."
+                />
+              </div>
+              <div class="input-group">
+                <label for="answer-both-ant">Antonym</label>
+                <input
+                  type="text"
+                  id="answer-both-ant"
+                  class="answer-input"
+                  placeholder="Write an antonym..."
+                />
+              </div>
+            </div>
+
+            <p class="input-hint">
+              Any valid synonym/antonym from your revision list is accepted. Press <kbd>Enter</kbd> to advance.
+            </p>
+          </form>
+
+          <div class="question-nav">
+            <button id="btn-prev-q" class="btn btn-secondary" type="button">
+              &larr; Previous
+            </button>
+            <div class="question-nav-right">
+              <button id="btn-next-q" class="btn btn-primary" type="button">
+                Next &rarr;
+              </button>
+              <button id="btn-submit-exam" class="btn btn-success" type="button">
+                Submit Exam
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Results -->
+      <div id="exam-results" class="exam-subview">
+        <div class="card results-hero">
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 120 120">
+              <circle class="ring-track" cx="60" cy="60" r="50" />
+              <circle id="score-ring-circle" class="ring-progress" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+            </svg>
+            <div class="ring-center tabular">
+              <span id="result-percentage" class="score-pct">0%</span>
+              <span class="score-label">Score</span>
+            </div>
+          </div>
+
+          <div class="results-summary">
+            <h2 id="result-heading">Examination Complete</h2>
+            <p id="result-score-text" class="result-score-line tabular">You scored 0 out of 0</p>
+            <div class="result-badges tabular">
+              <span class="badge badge-success">Correct: <strong id="res-correct">0</strong></span>
+              <span class="badge badge-danger">Incorrect: <strong id="res-incorrect">0</strong></span>
+              <span class="badge badge-muted">Unanswered: <strong id="res-unanswered">0</strong></span>
+              <span class="badge badge-primary">Time: <strong id="res-time">00:00</strong></span>
+            </div>
+            <div class="results-actions">
+              <button id="btn-retry-exam" class="btn btn-primary" type="button">
+                Retry Exam
+              </button>
+              <button id="btn-retry-missed" class="btn btn-secondary hidden" type="button">
+                Retry Missed Only
+              </button>
+              <button id="btn-new-config" class="btn btn-secondary" type="button">
+                Change Settings
+              </button>
+              <button id="btn-back-to-learning" class="btn btn-secondary" type="button">
+                Back to Learning
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="review-header">
+            <h3>Detailed Answer Review</h3>
+            <div class="segmented" id="review-filter-group">
+              <button type="button" class="seg-btn active" data-rfilter="all">All</button>
+              <button type="button" class="seg-btn" data-rfilter="incorrect">Needs Review</button>
+              <button type="button" class="seg-btn" data-rfilter="correct">Correct</button>
+            </div>
+          </div>
+          <div id="review-list" class="review-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <h3 id="modal-title" class="modal-title">Confirm</h3>
+      <p id="modal-msg" class="modal-msg"></p>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="btn btn-secondary btn-sm" type="button">Cancel</button>
+        <button id="modal-confirm" class="btn btn-primary btn-sm" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    // ==================== VOCABULARY DATASET (302 Words) ====================
+  
+  
+  const VOCABULARY = [
+  { word: "accept", meaning: "গ্রহণ করা", synonyms: ["take", "receive", "adopt", "admit", "acknowledge", "embrace", "approve"], antonyms: ["reject", "refuse", "decline", "deny", "turn down"] },
+  { word: "achievement", meaning: "অর্জন/সাফল্য", synonyms: ["success", "attainment", "accomplishment", "triumph", "feat", "victory"], antonyms: ["failure", "defeat", "loss", "shortcoming"] },
+  { word: "actual", meaning: "প্রকৃত", synonyms: ["real", "definite", "authentic", "genuine", "true", "factual"], antonyms: ["imaginary", "fictitious", "fake", "unreal", "false"] },
+  { word: "actually", meaning: "প্রকৃতপক্ষে", synonyms: ["really", "absolutely", "truly", "indeed", "genuinely", "in fact"], antonyms: ["apparently", "falsely", "supposedly", "seemingly"] },
+  { word: "acute", meaning: "তীব্র", synonyms: ["severe", "intense", "sharp", "keen", "extreme", "critical"], antonyms: ["mild", "slight", "moderate", "dull", "chronic"] },
+  { word: "add", meaning: "যোগ করা", synonyms: ["annex", "join", "unite", "append", "attach", "combine", "include"], antonyms: ["delete", "remove", "subtract", "deduct", "detach"] },
+  { word: "aggressive", meaning: "আগ্রাসী", synonyms: ["destructive", "hostile", "violent", "fierce", "combative", "belligerent"], antonyms: ["calm", "easy-going", "peaceful", "gentle", "passive", "friendly"] },
+  { word: "agitating", meaning: "উদ্বেগজনক", synonyms: ["alarming", "disturbing", "troubling", "upsetting", "provocative"], antonyms: ["calm", "soothing", "peaceful", "reassuring", "relaxing"] },
+  { word: "agree", meaning: "সম্মত হওয়া", synonyms: ["suit", "conform", "consent", "assent", "concur", "comply"], antonyms: ["disagree", "differ", "oppose", "dispute", "object", "refuse"] },
+  { word: "aim", meaning: "লক্ষ্য", synonyms: ["goal", "target", "purpose", "objective", "intention", "ambition"], antonyms: ["aimlessness", "neglect", "indifference"] },
+  { word: "amenable", meaning: "সংবেদনশীল", synonyms: ["agreeable", "flexible", "compliant", "responsive", "cooperative", "tractable"], antonyms: ["intractable", "stubborn", "uncooperative", "resistant", "inflexible"] },
+  { word: "appealing", meaning: "আকর্ষনীয়", synonyms: ["temptating", "attractive", "charming", "alluring", "engaging", "pleasant"], antonyms: ["repulsive", "unattractive", "disgusting", "unpleasant", "boring"] },
+  { word: "apprehend", meaning: "উপলব্ধি করা", synonyms: ["realise", "understand", "comprehend", "grasp", "perceive", "discern"], antonyms: ["misunderstand", "misinterpret", "ignore", "overlook"] },
+  { word: "aspect", meaning: "উপাদান", synonyms: ["element", "feature", "facet", "side", "dimension", "angle"], antonyms: ["whole", "entirety", "totality"] },
+  { word: "atmosphere", meaning: "পরিবেশ", synonyms: ["environment", "ambience", "climate", "surroundings", "mood", "air"], antonyms: [] },
+  { word: "attach", meaning: "সংযুক্ত করা", synonyms: ["connect", "annex", "join", "fasten", "link", "affix", "bind"], antonyms: ["detach", "separate", "disconnect", "unlink", "unfasten"] },
+  { word: "avoid", meaning: "এড়িয়ে যাওয়া", synonyms: ["escape", "evade", "shun", "elude", "dodge", "bypass"], antonyms: ["face", "meet", "confront", "encounter", "seek"] },
+  { word: "awfully", meaning: "ভয়ানকভাবে/ভীষণভাবে", synonyms: ["terribly", "horribly", "dreadfully", "extremely", "severely"], antonyms: ["wonderfully", "pleasantly", "delightfully", "mildly"] },
+  { word: "basic", meaning: "মৌলিক", synonyms: ["fundamental", "elementary", "essential", "primary", "core", "vital"], antonyms: ["inessential", "minor", "secondary", "advanced", "trivial"] },
+  { word: "bear", meaning: "সহ্য করা", synonyms: ["endure", "tolerate", "suffer", "withstand", "stand", "undergo"], antonyms: ["yield", "surrender", "succumb", "reject", "quit"] },
+  { word: "beautiful", meaning: "সুন্দর", synonyms: ["pretty", "charming", "lovely", "gorgeous", "attractive", "stunning"], antonyms: ["ugly", "awkward", "unattractive", "hideous", "plain"] },
+  { word: "believe", meaning: "বিশ্বাস করা", synonyms: ["trust", "accept", "rely on", "credit", "have faith in"], antonyms: ["disbelieve", "doubt", "distrust", "question", "suspect"] },
+  { word: "benefit", meaning: "উপকারিতা", synonyms: ["advantage", "profit", "gain", "blessing", "aid", "utility"], antonyms: ["disadvantage", "harm", "loss", "drawback", "detriment"] },
+  { word: "bewildering", meaning: "বিভ্রান্তিকর", synonyms: ["confusing", "perplexing", "puzzling", "baffling", "mystifying"], antonyms: ["clear", "obvious", "understandable", "straightforward", "lucid"] },
+  { word: "boredom", meaning: "বিরক্তি, একঘেয়েমি", synonyms: ["dullness", "monotony", "tedium", "weariness", "apathy"], antonyms: ["satisfaction", "amusement", "excitement", "interest", "enthusiasm"] },
+  { word: "break", meaning: "ভেঙে ফেলা", synonyms: ["smash", "shatter", "split", "crack", "fracture", "crush"], antonyms: ["mend", "repair", "connect", "fix", "join", "unite"] },
+  { word: "bring", meaning: "আনা", synonyms: ["fetch", "carry", "deliver", "convey", "transport"], antonyms: ["take away", "remove", "send", "withdraw"] },
+  { word: "build", meaning: "নির্মাণ করা", synonyms: ["construct", "erect", "establish", "create", "assemble", "form"], antonyms: ["destroy", "ruin", "demolish", "dismantle", "wreck"] },
+  { word: "busy", meaning: "ব্যস্ত", synonyms: ["active", "occupied", "engaged", "industrious", "hectic"], antonyms: ["idle", "inactive", "lazy", "free", "unoccupied"] },
+  { word: "buy", meaning: "ক্রয় করা", synonyms: ["purchase", "acquire", "procure", "obtain", "shop for"], antonyms: ["sell", "vend", "market", "dispose of"] },
+  { word: "catastrophe", meaning: "বিপর্যয়", synonyms: ["disaster", "adversity", "calamity", "tragedy", "crisis", "ruin"], antonyms: ["blessing", "aid", "boon", "triumph", "miracle", "fortune"] },
+  { word: "celebrate", meaning: "উদযাপন করা", synonyms: ["observe", "perform", "commemorate", "honor", "rejoice", "feast"], antonyms: ["mourn", "lament", "grieve", "ignore", "neglect"] },
+  { word: "cheaper", meaning: "অধিকতর সস্তা", synonyms: ["reasonable", "economical", "inexpensive", "affordable", "low-cost"], antonyms: ["costlier", "dearer", "more expensive", "overpriced"] },
+  { word: "civilized", meaning: "সভ্য", synonyms: ["cultured", "refined", "polite", "educated", "sophisticated"], antonyms: ["wild", "barbarous", "savage", "uncivilized", "rude", "primitive"] },
+  { word: "closer", meaning: "নিকটবর্তী", synonyms: ["nearer", "adjacent", "proximate", "nearby", "next"], antonyms: ["distant", "farther", "further", "remote"] },
+  { word: "comfort", meaning: "আরাম", synonyms: ["ease", "relief", "solace", "consolation", "luxury", "coziness"], antonyms: ["discomfort", "pain", "distress", "hardship", "agony"] },
+  { word: "command", meaning: "আদেশ/আদেশ করা", synonyms: ["authority", "order", "direct", "instruct", "decree", "rule"], antonyms: ["request", "beg", "ask", "plead", "obey", "follow"] },
+  { word: "common", meaning: "সাধারণ", synonyms: ["general", "ordinary", "usual", "familiar", "frequent", "standard"], antonyms: ["rare", "uncommon", "extraordinary", "unusual", "unique"] },
+  { word: "compensate", meaning: "ক্ষতিপূরণ করা", synonyms: ["recompense", "refund", "repay", "reimburse", "indemnify", "make up for"], antonyms: ["penalize", "damage", "deprive", "forfeit", "fine"] },
+  { word: "competence", meaning: "যোগ্যতা", synonyms: ["ability", "capability", "skill", "proficiency", "expertise", "fitness"], antonyms: ["inability", "incompetence", "incapacity", "ineptitude", "clumsiness"] },
+  { word: "confine", meaning: "সীমাবদ্ধ করে রাখা", synonyms: ["imprison", "restrict", "enclose", "limit", "detain", "cage"], antonyms: ["free", "release", "liberate", "unleash", "expand"] },
+  { word: "conflict", meaning: "দ্বন্দ্ব", synonyms: ["clash", "combat", "rivalry", "dispute", "struggle", "strife"], antonyms: ["agreement", "harmony", "concord", "peace", "unity"] },
+  { word: "congestion", meaning: "গাদাগাদি করা", synonyms: ["overcrowding", "jam", "crowding", "gridlock", "blockage"], antonyms: ["clear", "empty", "free", "openness", "clearance"] },
+  { word: "conscious", meaning: "সচেতন", synonyms: ["aware", "sensible", "mindful", "alert", "awake", "attentive"], antonyms: ["unaware", "careless", "unconscious", "oblivious", "ignorant"] },
+  { word: "consider", meaning: "বিবেচনা করা", synonyms: ["think", "discuss", "ponder", "contemplate", "examine", "weigh"], antonyms: ["ignore", "neglect", "disregard", "dismiss", "overlook"] },
+  { word: "considerate", meaning: "সুবিবেচক", synonyms: ["kind", "generous", "gracious", "thoughtful", "caring", "empathetic"], antonyms: ["selfish", "thoughtless", "inconsiderate", "unkind", "rude"] },
+  { word: "construction", meaning: "নির্মাণ", synonyms: ["building", "edifice", "structure", "erection", "fabrication"], antonyms: ["destruction", "ruin", "demolition", "collapse"] },
+  { word: "continue", meaning: "চালিয়ে যাওয়া", synonyms: ["carry on", "proceed", "persist", "resume", "prolong", "keep going"], antonyms: ["stop", "discontinue", "cease", "halt", "quit", "end"] },
+  { word: "control", meaning: "নিয়ন্ত্রণ", synonyms: ["authority", "command", "power", "dominance", "regulation", "mastery"], antonyms: ["lawlessness", "chaos", "anarchy", "disorder", "helplessness"] },
+  { word: "convince", meaning: "কাউকে বোঝানো", synonyms: ["assure", "persuade", "satisfy", "influence", "win over"], antonyms: ["dissuade", "discourage", "deter", "mislead"] },
+  { word: "cordial", meaning: "আন্তরিক", synonyms: ["affable", "amicable", "warm", "friendly", "heartfelt", "genial"], antonyms: ["hostile", "cold", "unfriendly", "aloof", "bitter"] },
+  { word: "create", meaning: "সৃষ্টি করা", synonyms: ["discover", "form", "generate", "invent", "produce", "design", "make"], antonyms: ["destroy", "demolish", "ruin", "annihilate", "wreck"] },
+  { word: "curse", meaning: "অভিশাপ", synonyms: ["bane", "scourge", "affliction", "calamity", "hex", "imprecation"], antonyms: ["blessing", "boon", "benediction", "favor", "gift"] },
+  { word: "decide", meaning: "সিদ্ধান্ত নেয়া", synonyms: ["determine", "settle", "resolve", "choose", "conclude", "judge"], antonyms: ["hesitate", "waver", "vacillate", "postpone", "doubt"] },
+  { word: "declare", meaning: "ঘোষণা দেওয়া", synonyms: ["announce", "proclaim", "state", "assert", "publish", "broadcast"], antonyms: ["conceal", "hide", "suppress", "withhold", "deny"] },
+  { word: "decrease", meaning: "হ্রাস পাওয়া", synonyms: ["reduce", "diminish", "lessen", "decline", "drop", "shrink"], antonyms: ["increase", "grow", "expand", "rise", "multiply"] },
+  { word: "degrade", meaning: "অধঃপতিত করা হওয়া", synonyms: ["debase", "abase", "humiliate", "demean", "lower", "corrupt"], antonyms: ["upgrade", "honour", "enhance", "elevate", "dignify", "praise"] },
+  { word: "demand", meaning: "দাবি করা", synonyms: ["claim", "ask", "require", "insist", "command", "request"], antonyms: ["offer", "request", "grant", "give", "supply", "yield"] },
+  { word: "dependent", meaning: "নির্ভরশীল", synonyms: ["subordinate", "reliant", "helpless", "subject", "contingent"], antonyms: ["independent", "self-reliant", "autonomous", "free"] },
+  { word: "destroy", meaning: "ধ্বংস করা", synonyms: ["demolish", "ruin", "wreck", "shatter", "annihilate", "devastate"], antonyms: ["build", "create", "construct", "restore", "preserve"] },
+  { word: "destruction", meaning: "ধ্বংস", synonyms: ["ruin", "demolition", "devastation", "annihilation", "wreckage"], antonyms: ["construction", "creation", "restoration", "preservation", "building"] },
+  { word: "devastating", meaning: "ধ্বংসাত্মক", synonyms: ["destructive", "ruinous", "catastrophic", "disastrous", "fatal"], antonyms: ["constructive", "beneficial", "helpful", "restorative", "harmless"] },
+  { word: "develop", meaning: "উন্নতি করা", synonyms: ["build up", "flourish", "grow", "progress", "advance", "evolve"], antonyms: ["retrogress", "decline", "deteriorate", "shrink", "decay"] },
+  { word: "difference", meaning: "পার্থক্য", synonyms: ["diversity", "inequality", "contrast", "disparity", "distinction", "variation"], antonyms: ["similarity", "equality", "harmony", "sameness", "uniformity"] },
+  { word: "different", meaning: "ভিন্ন", synonyms: ["dissimilar", "varied", "distinct", "diverse", "unlike", "unique"], antonyms: ["similar", "same", "identical", "alike", "uniform"] },
+  { word: "difficult", meaning: "কঠিন", synonyms: ["problematic", "troublesome", "hard", "challenging", "complex", "tough"], antonyms: ["easy", "simple", "effortless", "plain", "uncomplicated"] },
+  { word: "disability", meaning: "অসামর্থ", synonyms: ["inability", "incapability", "handicap", "impairment", "weakness"], antonyms: ["ability", "capacity", "capability", "strength", "competence"] },
+  { word: "disaster", meaning: "দুর্যোগ", synonyms: ["calamity", "catastrophe", "mishap", "tragedy", "misfortune", "crisis"], antonyms: ["blessing", "fortune", "miracle", "success", "triumph"] },
+  { word: "discharge", meaning: "মুক্ত করা/খালাস দেওয়া", synonyms: ["release", "free", "liberate", "dismiss", "acquit", "emit"], antonyms: ["hold", "keep", "detain", "imprison", "confine", "retain"] },
+  { word: "discrimination", meaning: "বৈষম্য", synonyms: ["inequality", "inequity", "bias", "prejudice", "partiality", "unfairness"], antonyms: ["equity", "equality", "fairness", "justice", "impartiality"] },
+  { word: "dishearten", meaning: "হতাশ করা", synonyms: ["deject", "discourage", "depress", "demoralize", "dismay"], antonyms: ["encourage", "hearten", "praise", "inspire", "motivate"] },
+  { word: "distinction", meaning: "সম্মান", synonyms: ["honour", "prestige", "fame", "glory", "excellence", "merit"], antonyms: ["dishonor", "disgrace", "obscurity", "inferiority", "shame"] },
+  { word: "dominate", meaning: "শাসন করা", synonyms: ["control", "command", "rule", "govern", "lead", "dictate"], antonyms: ["obey", "follow", "submit", "surrender", "serve"] },
+  { word: "earn", meaning: "উপার্জন করা", synonyms: ["acquire", "obtain", "gain", "make", "win", "attain"], antonyms: ["spend", "lose", "waste", "forfeit", "squander"] },
+  { word: "easy", meaning: "সহজ", synonyms: ["simple", "effortless", "smooth", "straightforward", "painless"], antonyms: ["tough", "hard", "difficult", "complex", "arduous"] },
+  { word: "ecology", meaning: "বাস্তুবিদ্যা", synonyms: ["ecosystem", "environment", "bionomics", "habitat", "biosphere"], antonyms: [] },
+  { word: "economic", meaning: "অর্থনৈতিক", synonyms: ["monetary", "financial", "fiscal", "commercial", "pecuniary"], antonyms: ["uneconomic", "nonfinancial"] },
+  { word: "effect", meaning: "প্রভাব", synonyms: ["impact", "result", "consequence", "outcome", "influence"], antonyms: ["cause", "origin", "source", "reason"] },
+  { word: "effective", meaning: "কার্যকর", synonyms: ["active", "useful", "efficient", "potent", "productive", "successful"], antonyms: ["ineffective", "useless", "inefficient", "futile", "weak"] },
+  { word: "element", meaning: "উপাদান", synonyms: ["component", "aspect", "part", "factor", "ingredient", "constituent"], antonyms: ["whole", "entirety", "total", "compound"] },
+  { word: "emphasis", meaning: "জোর/গুরুত্ব প্রদান", synonyms: ["stress", "importance", "priority", "focus", "significance", "weight"], antonyms: ["unimportance", "triviality", "neglect", "indifference"] },
+  { word: "enchant", meaning: "মুগ্ধ করা", synonyms: ["charm", "attract", "captivate", "fascinate", "delight", "mesmerize"], antonyms: ["bore", "disenchant", "repel", "disgust", "annoy"] },
+  { word: "encompass", meaning: "বেষ্টন করা", synonyms: ["circumscribe", "surround", "enclose", "include", "embrace", "cover"], antonyms: ["exclude", "omit", "free", "release"] },
+  { word: "encourage", meaning: "উৎসাহিত করা", synonyms: ["cheer", "favour", "inspire", "motivate", "boost", "support"], antonyms: ["discourage", "dishearten", "deter", "dissuade", "hinder"] },
+  { word: "endeavour", meaning: "প্রচেষ্টা", synonyms: ["effort", "attempt", "striving", "enterprise", "struggle", "trial"], antonyms: ["inactivity", "passivity", "idleness", "laziness", "neglect"] },
+  { word: "endure", meaning: "সহ্য করা", synonyms: ["tolerate", "bear", "undergo", "withstand", "suffer", "persist"], antonyms: ["yield", "surrender", "quit", "succumb", "collapse"] },
+  { word: "ensure", meaning: "নিশ্চিত করা", synonyms: ["guarantee", "certify", "assure", "secure", "confirm", "warrant"], antonyms: ["endanger", "risk", "jeopardize", "neglect"] },
+  { word: "entertain", meaning: "আপ্যায়ন করা", synonyms: ["amuse", "delight", "host", "please", "cheer", "divert"], antonyms: ["bore", "annoy", "tire", "neglect", "upset"] },
+  { word: "essential", meaning: "অত্যাবশ্যক", synonyms: ["necessary", "fundamental", "vital", "crucial", "indispensable", "key"], antonyms: ["unnecessary", "minor", "trivial", "optional", "inessential"] },
+  { word: "establish", meaning: "প্রতিষ্ঠা করা", synonyms: ["found", "build", "institute", "set up", "create", "form"], antonyms: ["destroy", "ruin", "abolish", "dismantle", "dissolve"] },
+  { word: "evidence", meaning: "প্রমাণ", synonyms: ["proof", "affirmation", "testimony", "verification", "fact", "clue"], antonyms: ["disproof", "contradiction", "refutation", "denial"] },
+  { word: "exceptional", meaning: "ব্যতিক্রমী", synonyms: ["extraordinary", "uncommon", "remarkable", "rare", "outstanding", "unique"], antonyms: ["ordinary", "unexceptional", "common", "usual", "normal", "average"] },
+  { word: "exchange", meaning: "বিনিময়", synonyms: ["replace", "trade", "swap", "barter", "switch", "interchange"], antonyms: ["keep", "retain", "hold", "hoard"] },
+  { word: "expand", meaning: "প্রশস্ত করা", synonyms: ["spread", "swell", "enlarge", "inflate", "widen", "extend", "grow"], antonyms: ["compress", "shrink", "contract", "condense", "narrow"] },
+  { word: "exploit", meaning: "শাসন করা", synonyms: ["dominate", "use", "utilize", "abuse", "manipulate", "oppress"], antonyms: ["protect", "support", "aid", "nurture", "serve"] },
+  { word: "extinction", meaning: "লোপ, বিলুপ্তি", synonyms: ["abolition", "oblivion", "extermination", "eradication", "death", "end"], antonyms: ["survival", "existence", "revival", "creation", "birth"] },
+  { word: "familiar", meaning: "পরিচিত", synonyms: ["well-known", "acquainted", "common", "intimate", "recognizable"], antonyms: ["unfamiliar", "unacquainted", "unknown", "strange", "alien"] },
+  { word: "far", meaning: "দূরে", synonyms: ["a long way", "distant", "remote", "faraway", "outlying"], antonyms: ["near", "close", "adjacent", "nearby"] },
+  { word: "find", meaning: "খোঁজ করা", synonyms: ["search", "discover", "locate", "detect", "uncover", "spot"], antonyms: ["lose", "misplace", "miss", "overlook", "hide"] },
+  { word: "fine", meaning: "সুন্দর", synonyms: ["attractive", "beautiful", "excellent", "splendid", "delicate", "nice"], antonyms: ["coarse", "ugly", "poor", "inferior", "rough"] },
+  { word: "flourish", meaning: "সমৃদ্ধি লাভ করা", synonyms: ["thrive", "grow", "prosper", "bloom", "blossom", "succeed"], antonyms: ["deteriorate", "wither", "decline", "fade", "fail"] },
+  { word: "foolish", meaning: "বোকা", synonyms: ["idiotic", "silly", "stupid", "unwise", "absurd", "senseless"], antonyms: ["wise", "prudent", "clever", "smart", "sensible"] },
+  { word: "force", meaning: "বাধ্য করা/ জোর করা", synonyms: ["compel", "coerce", "oblige", "pressure", "push", "enforce"], antonyms: ["ease", "persuade", "allow", "release", "free"] },
+  { word: "foreigner", meaning: "বিদেশী", synonyms: ["alien", "newcomer", "stranger", "outsider", "immigrant"], antonyms: ["native", "citizen", "local", "resident", "national"] },
+  { word: "forget", meaning: "ভুলে যাওয়া", synonyms: ["disregard", "neglect", "overlook", "omit", "ignore"], antonyms: ["remember", "recall", "recollect", "memorize", "retain"] },
+  { word: "form", meaning: "গঠন করা/ গঠন", synonyms: ["type", "shape", "structure", "create", "build", "mold"], antonyms: ["disarrangement", "shapelessness", "destroy", "dismantle"] },
+  { word: "fort", meaning: "দুর্গ", synonyms: ["citadel", "fortress", "stronghold", "bastion", "castle"], antonyms: [] },
+  { word: "fragmentation", meaning: "খন্ডন", synonyms: ["disintegration", "croak", "division", "splitting", "breakup", "shattering"], antonyms: ["join", "unification", "integration", "unity", "combination"] },
+  { word: "freedom", meaning: "স্বাধীনতা", synonyms: ["liberty", "independence", "autonomy", "emancipation", "sovereignty"], antonyms: ["restriction", "bondage", "slavery", "captivity", "oppression"] },
+  { word: "frequent", meaning: "বারবার", synonyms: ["recurrent", "repeated", "regular", "common", "habitual", "constant"], antonyms: ["rare", "inconstant", "infrequent", "occasional", "scarce"] },
+  { word: "friend", meaning: "বন্ধু", synonyms: ["pal", "companion", "ally", "mate", "confidant", "comrade"], antonyms: ["foe", "antagonist", "enemy", "rival", "opponent"] },
+  { word: "friendly", meaning: "বন্ধুত্বপূর্ণ", synonyms: ["affable", "amiable", "cordial", "warm", "genial", "sociable"], antonyms: ["reserved", "hostile", "unfriendly", "cold", "antagonistic"] },
+  { word: "gigantic", meaning: "বিশাল", synonyms: ["massive", "vast", "enormous", "colossal", "huge", "immense"], antonyms: ["tiny", "minute", "miniature", "small", "microscopic"] },
+  { word: "global", meaning: "বৈশ্বিক", synonyms: ["spherical", "international", "worldwide", "universal", "planetary"], antonyms: ["local", "regional", "national", "domestic", "parochial"] },
+  { word: "great", meaning: "বিখ্যাত/মহান", synonyms: ["famous", "well-known", "renowned", "noble", "eminent", "grand"], antonyms: ["infamous", "notorious", "ordinary", "minor", "trivial"] },
+  { word: "grow", meaning: "জন্মানো", synonyms: ["develop", "increase", "expand", "mature", "flourish", "cultivate"], antonyms: ["cease", "decrease", "shrink", "wither", "decline"] },
+  { word: "hamper", meaning: "ব্যাহত করা", synonyms: ["hinder", "obstruct", "impede", "block", "delay", "restrict"], antonyms: ["facilitate", "assist", "help", "aid", "promote", "expedite"] },
+  { word: "happiness", meaning: "সুখ", synonyms: ["gladness", "cheerfulness", "joy", "bliss", "delight", "contentment"], antonyms: ["sadness", "unhappiness", "sorrow", "misery", "grief"] },
+  { word: "help", meaning: "সাহায্য করা", synonyms: ["assist", "aid", "service", "support", "back", "relief"], antonyms: ["blockage", "hindrance", "harm", "obstruct", "oppose"] },
+  { word: "helpless", meaning: "অসহায়", synonyms: ["dependent", "powerless", "vulnerable", "defenseless", "weak"], antonyms: ["self-reliant", "independent", "powerful", "capable", "strong"] },
+  { word: "homemaker", meaning: "গৃহিণী", synonyms: ["housewife", "housekeeper", "domestic manager"], antonyms: [] },
+  { word: "horizontally", meaning: "আনুভূমিকভাবে", synonyms: ["flat", "parallel", "level", "sideways", "evenly"], antonyms: ["vertically", "upright", "perpendicularly"] },
+  { word: "huge", meaning: "বিশাল", synonyms: ["vast", "enormous", "massive", "gigantic", "immense", "colossal"], antonyms: ["tiny", "small", "little", "miniature", "minuscule"] },
+  { word: "humanitarian", meaning: "জনহিতকর", synonyms: ["charitable", "philanthropic", "compassionate", "benevolent", "kind"], antonyms: ["unkind", "inhumanitarian", "cruel", "selfish", "inhumane"] },
+  { word: "illiterate", meaning: "নিরক্ষর", synonyms: ["ignorant", "uneducated", "unlettered", "unschooled", "unlearned"], antonyms: ["literate", "educated", "learned", "scholarly", "cultured"] },
+  { word: "imbalance", meaning: "ভারসাম্যহীনতা", synonyms: ["inequity", "disparity", "inequality", "instability", "asymmetry"], antonyms: ["balance", "equity", "equality", "stability", "harmony"] },
+  { word: "immense", meaning: "বিশাল", synonyms: ["great", "enormous", "vast", "huge", "massive", "boundless"], antonyms: ["minute", "tiny", "small", "limited", "insignificant"] },
+  { word: "impart", meaning: "বহন করা", synonyms: ["convey", "transmit", "communicate", "grant", "bestow", "share"], antonyms: ["conceal", "cover", "withhold", "hide", "suppress"] },
+  { word: "imperial", meaning: "রাজকীয়", synonyms: ["grand", "majestic", "royal", "regal", "sovereign", "stately"], antonyms: ["ordinary", "normal", "humble", "common", "modest"] },
+  { word: "important", meaning: "গুরুত্বপূর্ণ", synonyms: ["significant", "crucial", "vital", "essential", "major", "critical"], antonyms: ["insignificant", "unimportant", "minor", "trivial", "petty"] },
+  { word: "impress", meaning: "অভিভূত হওয়া", synonyms: ["amaze", "astonish", "influence", "affect", "inspire", "move"], antonyms: ["depress", "discourage", "bore", "disappoint", "repel"] },
+  { word: "impressive", meaning: "মুগ্ধকর", synonyms: ["imposing", "striking", "remarkable", "magnificent", "grand"], antonyms: ["unimpressive", "ordinary", "mediocre", "dull", "plain"] },
+  { word: "improve", meaning: "উন্নতি করা", synonyms: ["ameliorate", "enhance", "develop", "upgrade", "better", "refine"], antonyms: ["deteriorate", "worsen", "decline", "degrade", "impair"] },
+  { word: "increase", meaning: "বৃদ্ধি পাওয়া", synonyms: ["expansion", "development", "growth", "rise", "surge", "boost"], antonyms: ["decrease", "decline", "reduction", "drop", "shrinkage"] },
+  { word: "independent", meaning: "স্বাধীন", synonyms: ["free", "sovereign", "autonomous", "self-reliant", "liberated"], antonyms: ["dependent", "subordinate", "subject", "reliant", "enslaved"] },
+  { word: "infancy", meaning: "শৈশব", synonyms: ["childhood", "babyhood", "youth", "beginning", "inception"], antonyms: ["adulthood", "maturity", "old age", "senility"] },
+  { word: "inferiority", meaning: "হীনতা", synonyms: ["humbleness", "lowliness", "deficiency", "mediocrity", "subordination"], antonyms: ["superiority", "excellence", "supremacy", "dominance"] },
+  { word: "influence", meaning: "প্রভাব", synonyms: ["effect", "manipulation", "impact", "sway", "power", "authority"], antonyms: ["powerlessness", "weakness", "impotence", "ineffectiveness"] },
+  { word: "insanitary", meaning: "অস্বাস্থ্যকর", synonyms: ["unhygienic", "contaminated", "dirty", "polluted", "filthy"], antonyms: ["sanitary", "hygienic", "clean", "sterile", "healthy"] },
+  { word: "insist", meaning: "চাপিয়ে দেওয়া", synonyms: ["claim", "persist", "demand", "maintain", "urge", "assert"], antonyms: ["yield", "abandon", "relent", "withdraw", "waive"] },
+  { word: "instability", meaning: "অস্থিতিশীলতা", synonyms: ["fluctuation", "uncertainty", "unsteadiness", "volatility", "insecurity"], antonyms: ["stability", "consistency", "steadiness", "security", "firmness"] },
+  { word: "integral", meaning: "অবিচ্ছেদ্য", synonyms: ["essential", "indispensable", "fundamental", "vital", "inherent"], antonyms: ["nonessential", "supplementary", "optional", "minor", "external"] },
+  { word: "intellectual", meaning: "বুদ্ধিবৃত্তিক", synonyms: ["scholar", "logical", "rational", "intelligent", "academic", "cerebral"], antonyms: ["ignoramus", "lawbrow", "uneducated", "irrational", "ignorant"] },
+  { word: "interact", meaning: "মিথস্ক্রিয়া", synonyms: ["intermingle", "communicate", "connect", "collaborate", "engage"], antonyms: ["isolate", "separate", "avoid", "ignore", "detach"] },
+  { word: "international", meaning: "আন্তর্জাতিক", synonyms: ["global", "worldwide", "universal", "transnational", "foreign"], antonyms: ["domestic", "local", "national", "internal", "regional"] },
+  { word: "interrelated", meaning: "আন্তঃসম্পর্কিত", synonyms: ["interconnected", "linked", "associated", "interdependent", "correlated"], antonyms: ["unrelated", "separate", "independent", "isolated", "disconnected"] },
+  { word: "invent", meaning: "উদ্ভাবন করা", synonyms: ["create", "discover", "devise", "originate", "design", "formulate"], antonyms: ["destroy", "ruin", "copy", "imitate", "abolish"] },
+  { word: "investigation", meaning: "তদন্ত", synonyms: ["analysis", "exploration", "enquiry", "probe", "inspection", "research"], antonyms: ["neglect", "ignorance", "overlook", "disregard"] },
+  { word: "jail", meaning: "কারাগার", synonyms: ["prison", "lockup", "penitentiary", "dungeon", "cell", "custody"], antonyms: ["freedom", "liberty", "release"] },
+  { word: "join", meaning: "যোগদান করা", synonyms: ["attend", "add", "attach", "connect", "unite", "link", "enter"], antonyms: ["divide", "leave", "separate", "quit", "disconnect", "detach"] },
+  { word: "kingdom", meaning: "রাজ্য", synonyms: ["empire", "realm", "monarchy", "domain", "territory", "nation"], antonyms: ["anarchy", "republic"] },
+  { word: "known", meaning: "পরিচিত", synonyms: ["recognised", "familiar", "famous", "established", "acknowledged"], antonyms: ["unknown", "unfamiliar", "obscure", "anonymous", "secret"] },
+  { word: "large", meaning: "খুবই বড়", synonyms: ["huge", "big", "vast", "immense", "massive", "spacious"], antonyms: ["small", "tiny", "little", "miniature", "compact"] },
+  { word: "largest", meaning: "বৃহত্তম", synonyms: ["biggest", "greatest", "hugest", "vastest", "broadest"], antonyms: ["smallest", "tiniest", "littlest", "least"] },
+  { word: "liberate", meaning: "মুক্ত করা", synonyms: ["free", "rescue", "release", "emancipate", "deliver", "unchain"], antonyms: ["enslave", "imprison", "confine", "capture", "oppress"] },
+  { word: "liberation", meaning: "স্বাধীনতা", synonyms: ["freedom", "emancipation", "independence", "release", "deliverance"], antonyms: ["captivity", "slavery", "bondage", "oppression", "imprisonment"] },
+  { word: "likely", meaning: "সম্ভবত", synonyms: ["probably", "possibly", "presumably", "plausible", "apt"], antonyms: ["unlikely", "improbable", "doubtful", "implausible"] },
+  { word: "link", meaning: "সংযোগ স্থাপন করা", synonyms: ["relate", "connect", "join", "bind", "associate", "attach"], antonyms: ["separate", "unfasten", "disconnect", "detach", "divide"] },
+  { word: "lonely", meaning: "একাকী", synonyms: ["alone", "lonesome", "isolated", "solitary", "forlorn"], antonyms: ["sociable", "befriended", "accompanied", "popular", "crowded"] },
+  { word: "longest", meaning: "দীর্ঘতম", synonyms: ["lengthiest", "most prolonged", "most extended", "tallest"], antonyms: ["shortest", "briefest", "smallest"] },
+  { word: "malnutrition", meaning: "অপুষ্টি", synonyms: ["anorexia", "hunger", "starvation", "undernourishment", "famine"], antonyms: ["nutrition", "nourishment", "health", "sustenance"] },
+  { word: "maltreat", meaning: "দুর্ব্যবহার করা", synonyms: ["mistreat", "hurt", "harm", "abuse", "ill-treat", "bully"], antonyms: ["well-treat", "aid", "assist", "care for", "cherish", "protect"] },
+  { word: "mental", meaning: "মানসিক", synonyms: ["psychological", "intellectual", "cognitive", "cerebral", "emotional"], antonyms: ["physical", "bodily", "material", "corporeal"] },
+  { word: "minimize", meaning: "কমানো", synonyms: ["lessen", "reduce", "decrease", "curtail", "shrink", "downplay"], antonyms: ["maximize", "increase", "exaggerate", "enlarge", "amplify"] },
+  { word: "miserable", meaning: "শোচনীয়", synonyms: ["distressed", "wretched", "unhappy", "pitiful", "pathetic", "gloomy"], antonyms: ["happy", "joyful", "cheerful", "prosperous", "comfortable"] },
+  { word: "misuse", meaning: "অপব্যবহার করা/ অপব্যবহার", synonyms: ["maltreatment", "waste", "abuse", "squander", "exploitation"], antonyms: ["use", "utilization", "conservation", "proper use", "protection"] },
+  { word: "mode", meaning: "ধরন", synonyms: ["form", "method", "manner", "style", "way", "fashion"], antonyms: [] },
+  { word: "modernised", meaning: "আধুনিকায়ন", synonyms: ["updated", "upgraded", "contemporary", "reformed", "renovated"], antonyms: ["backdated", "outdated", "antiquated", "obsolete", "old-fashioned"] },
+  { word: "mysterious", meaning: "রহস্যময়", synonyms: ["mystifying", "mystical", "enigmatic", "secretive", "obscure", "puzzling"], antonyms: ["apparent", "clear", "obvious", "evident", "transparent"] },
+  { word: "native", meaning: "দেশীয়", synonyms: ["domestic", "local", "indigenous", "aboriginal", "homegrown"], antonyms: ["foreign", "alien", "exotic", "imported", "external"] },
+  { word: "natural", meaning: "প্রাকৃতিক", synonyms: ["normal", "organic", "innate", "pure", "authentic", "spontaneous"], antonyms: ["artificial", "unnatural", "synthetic", "fake", "forced"] },
+  { word: "necessary", meaning: "প্রয়োজনীয়", synonyms: ["essential", "imperative", "vital", "needed", "required", "mandatory"], antonyms: ["unnecessary", "inessential", "optional", "trivial", "dispensable"] },
+  { word: "necessity", meaning: "প্রয়োজনীয়তা", synonyms: ["need", "requirement", "essential", "urgency", "demand"], antonyms: ["auxiliary", "trivial", "luxury", "option", "excess"] },
+  { word: "negative", meaning: "নেতিবাচক", synonyms: ["contradictory", "pessimistic", "adverse", "unfavorable", "opposing"], antonyms: ["positive", "affirmative", "optimistic", "favorable", "constructive"] },
+  { word: "notice", meaning: "লক্ষ করা", synonyms: ["observe", "heed", "detect", "spot", "perceive", "note"], antonyms: ["overlook", "ignore", "neglect", "miss", "disregard"] },
+  { word: "nuclear", meaning: "একক", synonyms: ["single", "core", "small", "immediate", "central"], antonyms: ["extended", "joint", "large", "combined"] },
+  { word: "objective", meaning: "উদ্দেশ্য", synonyms: ["purpose", "aim", "goal", "target", "intention", "mission"], antonyms: ["subjective", "biased", "aimlessness"] },
+  { word: "observe", meaning: "পর্যবেক্ষণ করা", synonyms: ["examine", "notice", "watch", "monitor", "inspect", "follow"], antonyms: ["violate", "miss", "ignore", "overlook", "neglect"] },
+  { word: "occur", meaning: "ঘটা", synonyms: ["happen", "take place", "transpire", "arise", "befall"], antonyms: ["cease", "stop", "vanish", "disappear"] },
+  { word: "open", meaning: "খোলা", synonyms: ["unclosed", "unlocked", "accessible", "clear", "frank", "exposed"], antonyms: ["close", "shut", "closed", "locked", "blocked", "secret"] },
+  { word: "organization", meaning: "সংগঠন", synonyms: ["institution", "association", "agency", "body", "company", "society"], antonyms: ["disorganization", "chaos", "disorder", "confusion"] },
+  { word: "organize", meaning: "সংগঠিত করা", synonyms: ["arrange", "order", "coordinate", "plan", "systematize", "structure"], antonyms: ["disorganize", "scatter", "jumble", "disorder", "confuse"] },
+  { word: "planned", meaning: "পরিকল্পিত", synonyms: ["designed", "schemed", "plotted", "arranged", "intentional", "organized"], antonyms: ["unplanned", "spontaneous", "accidental", "random", "haphazard"] },
+  { word: "platform", meaning: "মঞ্চ", synonyms: ["podium", "floor", "stage", "rostrum", "stand", "forum"], antonyms: [] },
+  { word: "poisonous", meaning: "বিষাক্ত", synonyms: ["toxic", "lethal", "venomous", "deadly", "noxious", "fatal"], antonyms: ["innocuous", "harmless", "safe", "nontoxic", "wholesome"] },
+  { word: "pollute", meaning: "দূষিত করা", synonyms: ["contaminate", "taint", "defile", "dirty", "poison", "corrupt"], antonyms: ["clean", "decontaminate", "purify", "cleanse", "sanitize"] },
+  { word: "pool", meaning: "ডোবা", synonyms: ["lake", "pond", "puddle", "lagoon", "basin", "reservoir"], antonyms: [] },
+  { word: "popular", meaning: "জনপ্রিয়", synonyms: ["well-liked", "famous", "favored", "admired", "trendy", "beloved"], antonyms: ["despised", "unpopular", "disliked", "hated", "obscure"] },
+  { word: "possible", meaning: "সম্ভব", synonyms: ["hopeful", "feasible", "achievable", "viable", "practicable", "likely"], antonyms: ["impossible", "unachievable", "unfeasible", "improbable", "unlikely"] },
+  { word: "precaution", meaning: "পূর্ব সতর্কতা", synonyms: ["provision", "care", "protection", "safeguard", "foresight", "caution"], antonyms: ["harm", "negligence", "carelessness", "recklessness", "neglect"] },
+  { word: "precondition", meaning: "পূর্বশর্ত", synonyms: ["prerequisite", "requirement", "condition", "stipulation", "essential"], antonyms: ["aftermath", "consequence", "result"] },
+  { word: "prestige", meaning: "সম্মান", synonyms: ["status", "fame", "honour", "reputation", "dignity", "esteem"], antonyms: ["humbleness", "disgrace", "dishonor", "shame", "infamy"] },
+  { word: "prevent", meaning: "প্রতিরোধ করা", synonyms: ["stop", "bar", "block", "defend", "avert", "hinder", "prohibit"], antonyms: ["allow", "foster", "permit", "encourage", "facilitate", "aid"] },
+  { word: "preventive", meaning: "প্রতিষেধক", synonyms: ["precautionary", "protective", "defensive", "deterrent", "prophylactic"], antonyms: ["causative", "fostering", "promoting", "encouraging"] },
+  { word: "probe", meaning: "তদন্ত করা", synonyms: ["investigate", "examine", "explore", "inquire", "scrutinize", "inspect"], antonyms: ["ignore", "overlook", "neglect", "glance over"] },
+  { word: "process", meaning: "পদ্ধতি", synonyms: ["method", "procedure", "system", "technique", "mechanism", "operation"], antonyms: ["stagnation", "inaction", "halt"] },
+  { word: "produce", meaning: "উৎপাদন করা", synonyms: ["grow", "beget", "generate", "manufacture", "create", "yield"], antonyms: ["consume", "destroy", "waste", "ruin", "deplete"] },
+  { word: "profuse", meaning: "সুগভীর/অপরিমিত", synonyms: ["abounding", "ample", "plenty", "abundant", "lavish", "excessive"], antonyms: ["scanty", "lacking", "scarce", "sparse", "meager"] },
+  { word: "progress", meaning: "উন্নতি", synonyms: ["development", "advancement", "growth", "improvement", "forward motion"], antonyms: ["downfall", "decline", "regression", "deterioration", "retreat"] },
+  { word: "project", meaning: "প্রকল্প", synonyms: ["plan", "scheme", "program", "venture", "enterprise", "proposal"], antonyms: [] },
+  { word: "promote", meaning: "পদোন্নতি করা", synonyms: ["upgrade", "improve", "develop", "advance", "elevate", "encourage"], antonyms: ["demote", "degrade", "hinder", "discourage", "lower"] },
+  { word: "properly", meaning: "সঠিকভাবে", synonyms: ["accurately", "exactly", "correctly", "appropriately", "suitably"], antonyms: ["improperly", "incorrectly", "wrongly", "inappropriately", "poorly"] },
+  { word: "protect", meaning: "রক্ষা করা", synonyms: ["defend", "guard", "preserve", "shield", "safeguard", "shelter"], antonyms: ["threaten", "destroy", "endanger", "harm", "attack", "neglect"] },
+  { word: "protest", meaning: "প্রতিবাদ করা/ প্রতিবাদ", synonyms: ["object", "revolt", "challenge", "oppose", "demonstrate", "complain"], antonyms: ["harmony", "peace", "accept", "agree", "approve", "consent"] },
+  { word: "prove", meaning: "প্রমাণ করা", synonyms: ["verify", "justify", "demonstrate", "confirm", "validate", "establish"], antonyms: ["disprove", "hide", "conceal", "refute", "contradict"] },
+  { word: "purpose", meaning: "উদ্দেশ্য", synonyms: ["aim", "intention", "goal", "objective", "motive", "reason"], antonyms: ["aimlessness", "pointlessness", "accident"] },
+  { word: "quicken", meaning: "দ্রুততর করা", synonyms: ["accelerate", "hasten", "speed up", "expedite", "hurry", "spur"], antonyms: ["slow down", "decelerate", "delay", "hinder", "retard"] },
+  { word: "rapid", meaning: "দ্রুত", synonyms: ["swift", "quick", "fast", "speedy", "brisk", "prompt"], antonyms: ["slow", "sluggish", "gradual", "leisurely", "delayed"] },
+  { word: "realize", meaning: "বুঝতে পারা", synonyms: ["understand", "comprehend", "grasp", "recognize", "perceive", "appreciate"], antonyms: ["ignore", "neglect", "misunderstand", "overlook", "miss"] },
+  { word: "receiver", meaning: "গ্রাহক", synonyms: ["acceptor", "recipient", "beneficiary", "payee", "addressee"], antonyms: ["sender", "giver", "donor", "transmitter", "provider"] },
+  { word: "recklessly", meaning: "বেপরোয়াভাবে", synonyms: ["irresponsibly", "heedlessly", "carelessly", "rashly", "thoughtlessly"], antonyms: ["carefully", "cautiously", "prudently", "wisely", "responsibly"] },
+  { word: "reclamation", meaning: "পুনরুদ্ধার", synonyms: ["recovery", "restoration", "salvage", "redemption", "retrieval"], antonyms: ["loss", "destruction", "abandonment", "waste"] },
+  { word: "recognize", meaning: "স্বীকৃতি দেওয়া/সনাক্ত করা", synonyms: ["admit", "know", "identify", "acknowledge", "detect", "spot"], antonyms: ["deny", "refuse", "ignore", "overlook", "forget"] },
+  { word: "reduce", meaning: "হ্রাস পাওয়া", synonyms: ["decrease", "lessen", "diminish", "lower", "cut", "shrink"], antonyms: ["increase", "expand", "enlarge", "raise", "amplify"] },
+  { word: "reflect", meaning: "প্রতিফলিত হওয়া", synonyms: ["replicate", "display", "mirror", "echo", "show", "reveal"], antonyms: ["absorb", "conceal", "hide", "distort"] },
+  { word: "refute", meaning: "কাউকে অসত্য প্রমাণ করা", synonyms: ["confute", "disprove", "rebut", "contradict", "debunk", "deny"], antonyms: ["prove", "confirm", "verify", "support", "validate"] },
+  { word: "regime", meaning: "রাজত্বকাল", synonyms: ["rule", "reign", "administration", "government", "authority", "system"], antonyms: ["anarchy", "chaos", "lawlessness"] },
+  { word: "remember", meaning: "স্মরণ করা", synonyms: ["recall", "recollect", "retain", "reminisce", "bear in mind"], antonyms: ["forget", "disregard", "ignore", "overlook", "omit"] },
+  { word: "remove", meaning: "দূর করা", synonyms: ["delete", "erase", "abolish", "eliminate", "extract", "clear"], antonyms: ["add", "insert", "attach", "keep", "retain", "place"] },
+  { word: "renowned", meaning: "বিখ্যাত", synonyms: ["famous", "celebrated", "noted", "eminent", "illustrious", "acclaimed"], antonyms: ["anonymous", "unknown", "obscure", "unheard-of", "infamous"] },
+  { word: "repair", meaning: "মেরামত করা", synonyms: ["mend", "fix", "renovate", "restore", "patch", "overhaul"], antonyms: ["break", "damage", "destroy", "ruin", "wreck"] },
+  { word: "replace", meaning: "বদলি করা", synonyms: ["substitute", "change", "swap", "supersede", "succeed"], antonyms: ["hold", "keep", "retain", "preserve", "maintain"] },
+  { word: "require", meaning: "প্রয়োজন", synonyms: ["need", "essential", "demand", "want", "lack", "necessitate"], antonyms: ["inessential", "have", "possess", "dispense with"] },
+  { word: "research", meaning: "গবেষণা করা/ গবেষণা", synonyms: ["study", "analyse", "investigate", "explore", "examine", "probe"], antonyms: ["ignorance", "neglect", "guesswork", "overlook"] },
+  { word: "respect", meaning: "শ্রদ্ধা করা", synonyms: ["honour", "regard", "esteem", "admire", "revere", "value"], antonyms: ["disrespect", "dishonor", "scorn", "contempt", "despise"] },
+  { word: "responsible", meaning: "দায়ী", synonyms: ["liable", "accountable", "answerable", "reliable", "trustworthy"], antonyms: ["irresponsible", "unreliable", "careless", "reckless", "exempt"] },
+  { word: "rest", meaning: "বিশ্রাম", synonyms: ["leisure", "vacation", "relaxation", "repose", "break", "pause"], antonyms: ["action", "restlessness", "work", "labor", "exertion", "activity"] },
+  { word: "restricted", meaning: "সীমাবদ্ধ", synonyms: ["barred", "closed", "confined", "limited", "bound", "controlled"], antonyms: ["open", "free", "unlimited", "unrestricted", "accessible"] },
+  { word: "restriction", meaning: "বাধা", synonyms: ["constraint", "limitation", "curb", "barrier", "restraint", "control"], antonyms: ["allowance", "liberation", "freedom", "permission", "liberty"] },
+  { word: "result", meaning: "ফলাফল", synonyms: ["consequence", "outcome", "effect", "product", "upshot", "conclusion"], antonyms: ["cause", "origin", "source", "reason", "beginning"] },
+  { word: "return", meaning: "ফিরে আসা", synonyms: ["come back", "reappear", "revert", "restore", "repay"], antonyms: ["depart", "leave", "go", "vanish", "keep"] },
+  { word: "revolutionary", meaning: "বৈপ্লবিক", synonyms: ["radical", "innovative", "rebellious", "progressive", "groundbreaking"], antonyms: ["conventional", "traditional", "conservative", "orthodox", "reactionary"] },
+  { word: "rewarded", meaning: "পুরস্কৃত", synonyms: ["pleased", "remunerated", "compensated", "awarded", "honored", "paid"], antonyms: ["rebuked", "punished", "penalized", "fined", "deprived"] },
+  { word: "right", meaning: "অধিকার/ সঠিক", synonyms: ["privilege", "correct", "appropriate", "accurate", "just", "proper", "entitlement"], antonyms: ["wrong", "false", "incorrect", "injustice", "unfair"] },
+  { word: "role", meaning: "ভূমিকা", synonyms: ["task", "function", "part", "duty", "position", "capacity"], antonyms: [] },
+  { word: "rule", meaning: "শাসন করা", synonyms: ["reign", "govern", "control", "command", "dominate", "regulate"], antonyms: ["obey", "submit", "follow", "serve", "yield"] },
+  { word: "run out", meaning: "ফুরিয়ে যাওয়া", synonyms: ["finish", "exhaust", "deplete", "use up", "expire", "drain"], antonyms: ["replenish", "refill", "restock", "abound", "last"] },
+  { word: "sadness", meaning: "দুঃখ", synonyms: ["melancholy", "depression", "sorrow", "grief", "gloom", "misery"], antonyms: ["happiness", "joy", "gladness", "cheerfulness", "delight"] },
+  { word: "safety", meaning: "নিরাপত্তা", synonyms: ["security", "protection", "shelter", "defense", "assurance"], antonyms: ["danger", "insecurity", "hazard", "risk", "peril", "threat"] },
+  { word: "self-sufficient", meaning: "স্বয়ংসম্পূর্ণ", synonyms: ["independent", "self-reliant", "autonomous", "self-supporting"], antonyms: ["dependent", "reliant", "helpless", "needy"] },
+  { word: "sell", meaning: "বিক্রি করা", synonyms: ["barter", "trade", "vend", "market", "retail", "auction"], antonyms: ["buy", "purchase", "acquire", "obtain"] },
+  { word: "send", meaning: "প্রেরণ করা", synonyms: ["deliver", "dispatch", "post", "transmit", "forward", "ship"], antonyms: ["receive", "retain", "take", "keep", "hold"] },
+  { word: "severe", meaning: "তীব্র", synonyms: ["acute", "serious", "harsh", "extreme", "intense", "strict"], antonyms: ["mild", "amenable", "slight", "gentle", "moderate", "lenient"] },
+  { word: "show", meaning: "দেখানো", synonyms: ["exhibit", "display", "demonstrate", "reveal", "present", "expose"], antonyms: ["cover", "hide", "conceal", "mask", "suppress"] },
+  { word: "signal", meaning: "সংকেত", synonyms: ["indication", "beacon", "gesture", "sign", "cue", "warning"], antonyms: [] },
+  { word: "significance", meaning: "গুরুত্ব", synonyms: ["importance", "meaning", "value", "weight", "consequence", "merit"], antonyms: ["insignificance", "triviality", "meaninglessness", "unimportance"] },
+  { word: "situate", meaning: "অবস্থান করা", synonyms: ["locate", "place", "position", "station", "site", "set"], antonyms: ["displace", "remove", "uproot"] },
+  { word: "slow", meaning: "ধীর", synonyms: ["sluggish", "gradual", "unhurried", "leisurely", "tardy", "late"], antonyms: ["fast", "quick", "rapid", "swift", "speedy", "brisk"] },
+  { word: "solicitor", meaning: "আইনজীবী", synonyms: ["advocate", "lawyer", "attorney", "counsel", "barrister", "pleader"], antonyms: [] },
+  { word: "sorrow", meaning: "দুঃখ", synonyms: ["woe", "misery", "grief", "sadness", "anguish", "heartache"], antonyms: ["happiness", "gladness", "joy", "delight", "bliss"] },
+  { word: "specialist", meaning: "বিশেষজ্ঞ", synonyms: ["expert", "professional", "authority", "master", "veteran"], antonyms: ["amateur", "novice", "beginner", "layman", "generalist"] },
+  { word: "sponsor", meaning: "ব্যয়ভার বহন করা", synonyms: ["pay for", "patron", "backer", "fund", "finance", "support"], antonyms: ["oppose", "boycott", "hinder", "withdraw"] },
+  { word: "start", meaning: "শুরু করা", synonyms: ["begin", "commence", "initiate", "launch", "originate", "open"], antonyms: ["finish", "end", "stop", "conclude", "complete", "terminate"] },
+  { word: "stay", meaning: "থাকা", synonyms: ["dwell", "remain", "abide", "reside", "lodge", "wait"], antonyms: ["depart", "leave", "go", "exit", "vacate", "flee"] },
+  { word: "step", meaning: "পদক্ষেপ", synonyms: ["measure", "stride", "action", "move", "stage", "pace"], antonyms: ["inaction", "halt", "standstill"] },
+  { word: "stop", meaning: "থামানো", synonyms: ["discontinue", "halt", "cease", "pause", "end", "quit"], antonyms: ["continue", "begin", "commence", "start", "proceed", "resume"] },
+  { word: "subconscious", meaning: "অবচেতন", synonyms: ["unconscious", "latent", "hidden", "instinctive", "repressed"], antonyms: ["conscious", "deliberate", "aware", "intentional", "mindful"] },
+  { word: "success", meaning: "সফলতা", synonyms: ["achievement", "triumph", "victory", "prosperity", "accomplishment"], antonyms: ["failure", "defeat", "loss", "disaster", "flop"] },
+  { word: "suffer", meaning: "ভোগা", synonyms: ["endure", "undergo", "experience", "bear", "agonize", "hurt"], antonyms: ["calm", "yield", "enjoy", "rejoice", "thrive", "flourish"] },
+  { word: "suffering", meaning: "ভোগান্তি", synonyms: ["misery", "affliction", "pain", "agony", "distress", "torment"], antonyms: ["blessing", "comfort", "relief", "joy", "pleasure", "ease"] },
+  { word: "summit", meaning: "শিখর, চূড়া", synonyms: ["apex", "peak", "top", "crest", "pinnacle", "zenith"], antonyms: ["nadir", "base", "bottom", "foot", "depth"] },
+  { word: "tallest", meaning: "সবচেয়ে লম্বা", synonyms: ["towering", "highest", "loftiest", "greatest", "longest"], antonyms: ["shortest", "lowest", "smallest", "tiniest"] },
+  { word: "teach", meaning: "শিক্ষা দেওয়া", synonyms: ["educate", "instruct", "train", "tutor", "guide", "mentor"], antonyms: ["mislead", "ignore", "learn", "misinform", "neglect"] },
+  { word: "testimony", meaning: "প্রামাণিক সাক্ষ্য", synonyms: ["indication", "proof", "evidence", "statement", "witness", "declaration"], antonyms: ["denial", "disproof", "refutation", "contradiction"] },
+  { word: "think", meaning: "চিন্তা করা", synonyms: ["imagine", "anticipate", "ponder", "consider", "reflect", "reason"], antonyms: ["ignore", "disregard", "neglect", "forget"] },
+  { word: "thinner", meaning: "অধিকতর পাতলা", synonyms: ["lean", "slimmer", "slenderer", "skinny", "narrower", "finer"], antonyms: ["thicker", "fatter", "wider", "broader", "heavier"] },
+  { word: "threat", meaning: "হুমকি", synonyms: ["danger", "warning", "menace", "hazard", "risk", "intimidation"], antonyms: ["safety", "protection", "assurance", "security", "promise"] },
+  { word: "throw", meaning: "নিক্ষেপ করা", synonyms: ["fling", "toss", "hurl", "cast", "pitch", "launch"], antonyms: ["catch", "hold", "grab", "keep", "receive"] },
+  { word: "tired", meaning: "ক্লান্ত", synonyms: ["distressed", "fatigued", "exhausted", "weary", "worn out", "sleepy"], antonyms: ["relaxed", "fresh", "energetic", "active", "rested", "lively"] },
+  { word: "tolerable", meaning: "সহনীয়", synonyms: ["bearable", "endurable", "acceptable", "manageable", "passable"], antonyms: ["intolerable", "unbearable", "insufferable", "unacceptable"] },
+  { word: "torture", meaning: "অত্যাচার", synonyms: ["afflict", "torment", "persecute", "abuse", "agonize", "cruelty"], antonyms: ["comfort", "contentment", "relief", "soothe", "kindness"] },
+  { word: "toxic", meaning: "বিষাক্ত", synonyms: ["poisonous", "venomous", "lethal", "deadly", "harmful", "noxious"], antonyms: ["innocuous", "harmless", "safe", "nontoxic", "healthy"] },
+  { word: "traditional", meaning: "গতানুগতিক", synonyms: ["conventional", "customary", "classic", "orthodox", "habitual"], antonyms: ["abnormal", "modern", "uncommon", "unconventional", "innovative"] },
+  { word: "train", meaning: "প্রশিক্ষণ দেওয়া", synonyms: ["coach", "direct", "drill", "instruct", "educate", "prepare"], antonyms: ["neglect", "ignore", "misguide"] },
+  { word: "trait", meaning: "বৈশিষ্ট্য", synonyms: ["characteristic", "quality", "feature", "attribute", "peculiarity"], antonyms: [] },
+  { word: "transport", meaning: "পরিবহন করা", synonyms: ["transfer", "carry", "convey", "ship", "haul", "move"], antonyms: ["stay", "remain", "halt", "keep", "hold"] },
+  { word: "tremendous", meaning: "চমৎকার", synonyms: ["amazing", "appealing", "awesome", "extraordinary", "wonderful", "huge"], antonyms: ["awful", "underwhelming", "terrible", "ordinary", "insignificant"] },
+  { word: "trick", meaning: "চালাকি/ছলনা", synonyms: ["deception", "deceit", "fraud", "hoax", "prank", "ruse", "scam"], antonyms: ["authentic", "real", "honesty", "truth", "sincerity"] },
+  { word: "troublesome", meaning: "পীড়াদায়ক", synonyms: ["annoying", "irritating", "bothersome", "difficult", "vexing", "irksome"], antonyms: ["helpful", "pleasant", "easy", "convenient", "cooperative"] },
+  { word: "understand", meaning: "বুঝতে পারা", synonyms: ["realize", "comprehend", "grasp", "perceive", "fathom", "follow"], antonyms: ["misunderstand", "misinterpret", "confuse", "ignore", "miss"] },
+  { word: "unknown", meaning: "অপরিচিত", synonyms: ["anonymous", "foreign", "unfamiliar", "obscure", "unidentified", "strange"], antonyms: ["known", "familiar", "famous", "renowned", "recognized"] },
+  { word: "unsafe", meaning: "অনিরাপদ", synonyms: ["insecure", "hazardous", "dangerous", "risky", "perilous", "vulnerable"], antonyms: ["safe", "secure", "protected", "harmless", "guarded"] },
+  { word: "updated", meaning: "হালনাগাদ", synonyms: ["modern", "advance", "current", "revised", "upgraded", "latest"], antonyms: ["backdated", "antique", "outdated", "obsolete", "old-fashioned"] },
+  { word: "use", meaning: "ব্যবহার করা", synonyms: ["utilise", "apply", "employ", "operate", "exercise", "consume"], antonyms: ["misuse", "waste", "neglect", "abandon", "ignore"] },
+  { word: "useful", meaning: "উপকারী", synonyms: ["advantageous", "convenient", "helpful", "beneficial", "practical", "valuable"], antonyms: ["useless", "harmful", "disadvantageous", "futile", "worthless"] },
+  { word: "usually", meaning: "সচরাচর", synonyms: ["normally", "generally", "commonly", "ordinarily", "typically", "habitually"], antonyms: ["rarely", "exceptionally", "seldom", "unusually", "never"] },
+  { word: "vary", meaning: "পৃথক হওয়া", synonyms: ["differ", "alter", "diversify", "change", "fluctuate", "modify"], antonyms: ["match", "resemble", "conform", "remain", "stabilize"] },
+  { word: "venue", meaning: "স্থান", synonyms: ["place", "location", "site", "spot", "setting", "arena"], antonyms: [] },
+  { word: "victim", meaning: "শিকার", synonyms: ["sufferer", "prey", "casualty", "martyr", "target", "dupe"], antonyms: ["attacker", "criminal", "assailant", "perpetrator", "victor"] },
+  { word: "view", meaning: "মতামত", synonyms: ["opinion", "notion", "outlook", "belief", "perspective", "stance"], antonyms: ["fact", "ignorance", "blindness"] },
+  { word: "viewer", meaning: "দর্শক", synonyms: ["spectator", "observer", "witness", "onlooker", "watcher", "audience"], antonyms: ["participant", "performer", "player", "actor"] },
+  { word: "violence", meaning: "সহিংসতা", synonyms: ["bloodshed", "clash", "brutality", "aggression", "force", "cruelty"], antonyms: ["peace", "calm", "order", "harmony", "nonviolence", "gentleness"] },
+  { word: "vital", meaning: "গুরুত্বপূর্ণ", synonyms: ["crucial", "essential", "important", "critical", "indispensable", "key"], antonyms: ["unimportant", "insignificant", "minor", "trivial", "dispensable"] },
+  { word: "vocation", meaning: "ঝোঁক, পেশা", synonyms: ["profession", "occupation", "career", "calling", "trade", "craft"], antonyms: ["hobby", "pastime", "avocation", "unemployment"] },
+  { word: "vulnerable", meaning: "অরক্ষিত", synonyms: ["susceptible", "accessible", "defenseless", "exposed", "weak", "fragile"], antonyms: ["protected", "strong", "invulnerable", "secure", "safe", "resilient"] },
+  { word: "wagon", meaning: "ঘোড়া/গরুর গাড়ি", synonyms: ["cart", "carriage", "chariot", "coach", "van"], antonyms: [] },
+  { word: "waste", meaning: "বর্জ্য", synonyms: ["rubbish", "garbage", "trash", "refuse", "debris", "litter"], antonyms: ["treasure", "resource", "use", "conservation", "saving"] },
+  { word: "wealth", meaning: "সম্পদ", synonyms: ["asset", "fortune", "riches", "affluence", "prosperity", "treasure"], antonyms: ["poverty", "destitution", "penury", "scarcity", "lack"] },
+  { word: "welfare", meaning: "মঙ্গল/কল্যাণ", synonyms: ["betterment", "well-being", "benefit", "prosperity", "good", "interest"], antonyms: ["loss", "harm", "misfortune", "hardship", "distress"] },
+  { word: "widely", meaning: "ব্যাপকভাবে", synonyms: ["extensively", "broadly", "largely", "vastly", "universally", "commonly"], antonyms: ["narrowly", "locally", "rarely", "tightly", "limitedly"] },
+  { word: "widen", meaning: "প্রশস্ত করা", synonyms: ["broaden", "expand", "enlarge", "stretch", "spread", "extend"], antonyms: ["shorten", "abridge", "narrow", "shrink", "contract", "restrict"] },
+  { word: "widespread", meaning: "প্রশস্ত", synonyms: ["broad", "extensive", "prevalent", "common", "universal", "general"], antonyms: ["limited", "narrow", "rare", "localized", "scarce", "restricted"] }
+];
+  
+  
+    const VALID_WORD_SET = new Set(VOCABULARY.map((v) => v.word));
+    const VOCAB_BY_WORD = new Map(VOCABULARY.map((v) => [v.word, v]));
+
+    // ==================== SAFE LOCAL STORAGE ====================
+    const STORAGE_KEY = "vocablab_completed_words_v1";
+    const THEME_KEY = "vocablab_theme_v1";
+    const PREFS_KEY = "vocablab_prefs_v1";
+    const EXAM_SESSION_KEY = "vocablab_exam_session_v1";
+    const EXAM_HISTORY_KEY = "vocablab_exam_history_v1";
+
+    let storageAvailable = checkStorageAvailable();
+    let savePulseTimer = null;
+
+    function checkStorageAvailable() {
+      try {
+        const probe = "__vocablab_probe__";
+        window.localStorage.setItem(probe, "1");
+        window.localStorage.removeItem(probe);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function safeStorageGet(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+        storageAvailable = true;
+        pulseStorageIndicator();
+        return true;
+      } catch {
+        storageAvailable = false;
+        updateStorageStatusUI();
+        return false;
+      }
+    }
+
+    function safeStorageRemove(key) {
+      try {
+        window.localStorage.removeItem(key);
+        pulseStorageIndicator();
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    const SPELLING_EQUIVALENTS = {
+      realise: "realize", realize: "realise",
+      honour: "honor", honor: "honour",
+      dishonour: "dishonor", dishonor: "dishonour",
+      favour: "favor", favor: "favour",
+      analyse: "analyze", analyze: "analyse",
+      utilise: "utilize", utilize: "utilise",
+      recognised: "recognized", recognized: "recognised",
+      lawbrow: "lowbrow", lowbrow: "lawbrow"
+    };
+
+    // ==================== APPLICATION STATE ====================
+    const state = {
+      completedWords: loadCompletedWords(),
+      searchQuery: "",
+      filter: "all",
+      letterFilter: "ALL",
+      hideAnswers: false,
+      activeView: "learning",
+
+      exam: {
+        mode: "synonym",
+        requestedCount: 10,
+        showMeaningHint: false,
+        questions: [],
+        currentIndex: 0,
+        results: null,
+        reviewFilter: "all",
+        startTime: null,
+        elapsedSeconds: 0,
+        timerId: null
+      },
+
+      examHistory: loadExamHistory()
+    };
+
+    function loadCompletedWords() {
+      try {
+        const raw = safeStorageGet(STORAGE_KEY);
+        if (!raw) return new Set();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return new Set();
+        return new Set(parsed.filter((w) => VALID_WORD_SET.has(w)));
+      } catch {
+        return new Set();
+      }
+    }
+
+    function saveCompletedWords() {
+      safeStorageSet(STORAGE_KEY, JSON.stringify([...state.completedWords]));
+    }
+
+    function loadPrefs() {
+      try {
+        const raw = safeStorageGet(PREFS_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (typeof p.hideAnswers === "boolean") state.hideAnswers = p.hideAnswers;
+        if (["all", "completed", "pending"].includes(p.filter)) state.filter = p.filter;
+        if (typeof p.letterFilter === "string" && (p.letterFilter === "ALL" || /^[A-Z]$/.test(p.letterFilter))) {
+          state.letterFilter = p.letterFilter;
+        }
+        if (["synonym", "antonym", "mixed", "both"].includes(p.examMode)) state.exam.mode = p.examMode;
+        if (typeof p.requestedCount === "number" && p.requestedCount >= 1) state.exam.requestedCount = p.requestedCount;
+        if (typeof p.showMeaningHint === "boolean") state.exam.showMeaningHint = p.showMeaningHint;
+        if (p.activeView === "learning" || p.activeView === "exam") state.activeView = p.activeView;
+      } catch {
+        // Ignore malformed prefs
+      }
+    }
+
+    function savePrefs() {
+      const payload = {
+        hideAnswers: state.hideAnswers,
+        filter: state.filter,
+        letterFilter: state.letterFilter,
+        examMode: state.exam.mode,
+        requestedCount: state.exam.requestedCount,
+        showMeaningHint: state.exam.showMeaningHint,
+        activeView: state.activeView
+      };
+      safeStorageSet(PREFS_KEY, JSON.stringify(payload));
+    }
+
+    function loadExamSession() {
+      try {
+        const raw = safeStorageGet(EXAM_SESSION_KEY);
+        if (!raw) return null;
+        const session = JSON.parse(raw);
+        if (!session || !Array.isArray(session.questions) || session.questions.length === 0) return null;
+        // Rehydrate valid questions from VOCABULARY
+        const validQuestions = session.questions
+          .filter((q) => VALID_WORD_SET.has(q.word))
+          .map((q) => {
+            const vocab = VOCAB_BY_WORD.get(q.word);
+            return {
+              word: vocab.word,
+              meaning: vocab.meaning,
+              askType: ["synonym", "antonym", "both"].includes(q.askType) ? q.askType : "synonym",
+              synonyms: vocab.synonyms,
+              antonyms: vocab.antonyms,
+              userAnswer: typeof q.userAnswer === "string" ? q.userAnswer : "",
+              userSynAnswer: typeof q.userSynAnswer === "string" ? q.userSynAnswer : "",
+              userAntAnswer: typeof q.userAntAnswer === "string" ? q.userAntAnswer : ""
+            };
+          });
+        if (validQuestions.length === 0) return null;
+        return {
+          mode: ["synonym", "antonym", "mixed", "both"].includes(session.mode) ? session.mode : "synonym",
+          showMeaningHint: Boolean(session.showMeaningHint),
+          questions: validQuestions,
+          currentIndex: Math.min(Math.max(0, Number(session.currentIndex) || 0), validQuestions.length - 1),
+          elapsedSeconds: Math.max(0, Number(session.elapsedSeconds) || 0)
+        };
+      } catch {
+        return null;
+      }
+    }
+
+    function saveExamSession() {
+      if (!state.exam.questions || state.exam.questions.length === 0) return;
+      const payload = {
+        mode: state.exam.mode,
+        showMeaningHint: state.exam.showMeaningHint,
+        questions: state.exam.questions.map((q) => ({
+          word: q.word,
+          askType: q.askType,
+          userAnswer: q.userAnswer,
+          userSynAnswer: q.userSynAnswer,
+          userAntAnswer: q.userAntAnswer
+        })),
+        currentIndex: state.exam.currentIndex,
+        elapsedSeconds: state.exam.elapsedSeconds
+      };
+      safeStorageSet(EXAM_SESSION_KEY, JSON.stringify(payload));
+    }
+
+    function clearExamSession() {
+      safeStorageRemove(EXAM_SESSION_KEY);
+    }
+
+    function loadExamHistory() {
+      try {
+        const raw = safeStorageGet(EXAM_HISTORY_KEY);
+        if (!raw) return { totalExams: 0, bestScore: 0, lastScore: 0 };
+        const parsed = JSON.parse(raw);
+        return {
+          totalExams: Number(parsed.totalExams) || 0,
+          bestScore: Number(parsed.bestScore) || 0,
+          lastScore: Number(parsed.lastScore) || 0
+        };
+      } catch {
+        return { totalExams: 0, bestScore: 0, lastScore: 0 };
+      }
+    }
+
+    function saveExamHistory(scorePct) {
+      state.examHistory.totalExams += 1;
+      state.examHistory.lastScore = scorePct;
+      state.examHistory.bestScore = Math.max(state.examHistory.bestScore, scorePct);
+      safeStorageSet(EXAM_HISTORY_KEY, JSON.stringify(state.examHistory));
+    }
+
+    // ==================== DOM REFS ====================
+    const navLearningBtn = document.getElementById("nav-learning");
+    const navExamBtn = document.getElementById("nav-exam");
+    const learningView = document.getElementById("learning-view");
+    const examView = document.getElementById("exam-view");
+    const globalProgressText = document.getElementById("global-progress-text");
+    const btnThemeToggle = document.getElementById("btn-theme-toggle");
+    const iconSun = document.getElementById("icon-sun");
+    const iconMoon = document.getElementById("icon-moon");
+
+    const statCompleted = document.getElementById("stat-completed");
+    const statRemaining = document.getElementById("stat-remaining");
+    const statTotal = document.getElementById("stat-total");
+    const learningProgressPct = document.getElementById("learning-progress-pct");
+    const learningProgressBar = document.getElementById("learning-progress-bar");
+    const searchInput = document.getElementById("search-input");
+    const clearSearchBtn = document.getElementById("btn-clear-search");
+    const filterBtns = document.querySelectorAll("#learning-view .segmented .seg-btn");
+    const alphaBarEl = document.getElementById("alpha-bar");
+    const toggleHideAnswers = document.getElementById("toggle-hide-answers");
+    const btnCheckVisible = document.getElementById("btn-check-visible");
+    const btnUncheckVisible = document.getElementById("btn-uncheck-visible");
+    const btnResetProgress = document.getElementById("btn-reset-progress");
+    const visibleCountText = document.getElementById("visible-count-text");
+    const alphaStatusText = document.getElementById("alpha-status-text");
+    const storageStatusEl = document.getElementById("storage-status");
+    const storageStatusText = document.getElementById("storage-status-text");
+    const vocabListEl = document.getElementById("vocab-list");
+    const emptySearchState = document.getElementById("empty-search-state");
+
+    const examConfigEl = document.getElementById("exam-config");
+    const examActiveEl = document.getElementById("exam-active");
+    const examResultsEl = document.getElementById("exam-results");
+    const resumeExamBanner = document.getElementById("resume-exam-banner");
+    const resumeExamDesc = document.getElementById("resume-exam-desc");
+    const btnResumeExam = document.getElementById("btn-resume-exam");
+    const btnDiscardExam = document.getElementById("btn-discard-exam");
+    const examHistoryBar = document.getElementById("exam-history-bar");
+    const histTotalEl = document.getElementById("hist-total");
+    const histBestEl = document.getElementById("hist-best");
+    const histLastEl = document.getElementById("hist-last");
+    const btnClearHistory = document.getElementById("btn-clear-history");
+    const noTickedWarning = document.getElementById("no-ticked-warning");
+    const btnGoLearnFromWarning = document.getElementById("btn-go-learn-from-warning");
+    const modeRadios = document.querySelectorAll('input[name="exam-mode"]');
+    const eligibleCountEl = document.getElementById("eligible-count");
+    const questionCountSlider = document.getElementById("question-count-slider");
+    const questionCountInput = document.getElementById("question-count-input");
+    const presetBtns = document.querySelectorAll(".preset-btn");
+    const toggleShowMeaningHint = document.getElementById("toggle-show-meaning-hint");
+    const btnStartExam = document.getElementById("btn-start-exam");
+
+    const examModeBadge = document.getElementById("exam-mode-badge");
+    const examProgressLabel = document.getElementById("exam-progress-label");
+    const examTimerText = document.getElementById("exam-timer-text");
+    const examProgressBar = document.getElementById("exam-progress-bar");
+    const btnQuitExam = document.getElementById("btn-quit-exam");
+    const questionDotsEl = document.getElementById("question-dots");
+    const questionCardEl = document.getElementById("question-card");
+    const questionTypeLabel = document.getElementById("question-type-label");
+    const questionWordEl = document.getElementById("question-word");
+    const btnSpeakQuestion = document.getElementById("btn-speak-question");
+    const questionMeaningEl = document.getElementById("question-meaning");
+    const questionForm = document.getElementById("question-form");
+    const singleInputGroup = document.getElementById("single-input-group");
+    const singleInputLabel = document.getElementById("single-input-label");
+    const answerSingleInput = document.getElementById("answer-single");
+    const dualInputGroup = document.getElementById("dual-input-group");
+    const answerBothSynInput = document.getElementById("answer-both-syn");
+    const answerBothAntInput = document.getElementById("answer-both-ant");
+    const btnPrevQ = document.getElementById("btn-prev-q");
+    const btnNextQ = document.getElementById("btn-next-q");
+    const btnSubmitExam = document.getElementById("btn-submit-exam");
+
+    const scoreRingCircle = document.getElementById("score-ring-circle");
+    const resultPercentageEl = document.getElementById("result-percentage");
+    const resultHeadingEl = document.getElementById("result-heading");
+    const resultScoreTextEl = document.getElementById("result-score-text");
+    const resCorrectEl = document.getElementById("res-correct");
+    const resIncorrectEl = document.getElementById("res-incorrect");
+    const resUnansweredEl = document.getElementById("res-unanswered");
+    const resTimeEl = document.getElementById("res-time");
+    const btnRetryExam = document.getElementById("btn-retry-exam");
+    const btnRetryMissed = document.getElementById("btn-retry-missed");
+    const btnNewConfig = document.getElementById("btn-new-config");
+    const btnBackToLearning = document.getElementById("btn-back-to-learning");
+    const reviewFilterBtns = document.querySelectorAll("#review-filter-group .seg-btn");
+    const reviewListEl = document.getElementById("review-list");
+
+    const modalBackdrop = document.getElementById("modal-backdrop");
+    const modalTitleEl = document.getElementById("modal-title");
+    const modalMsgEl = document.getElementById("modal-msg");
+    const modalCancelBtn = document.getElementById("modal-cancel");
+    const modalConfirmBtn = document.getElementById("modal-confirm");
+    const toastContainer = document.getElementById("toast-container");
+
+    // ==================== STORAGE UI FEEDBACK ====================
+    function updateStorageStatusUI() {
+      if (!storageAvailable) {
+        storageStatusEl.classList.remove("saving");
+        storageStatusEl.classList.add("unavailable");
+        storageStatusText.textContent = "Storage blocked";
+      } else {
+        storageStatusEl.classList.remove("unavailable");
+        storageStatusText.textContent = "Saved locally";
+      }
+    }
+
+    function pulseStorageIndicator() {
+      if (!storageStatusEl) return;
+      storageStatusEl.classList.remove("unavailable");
+      storageStatusEl.classList.add("saving");
+      storageStatusText.textContent = "Saved!";
+      clearTimeout(savePulseTimer);
+      savePulseTimer = setTimeout(() => {
+        storageStatusEl.classList.remove("saving");
+        storageStatusText.textContent = "Saved locally";
+      }, 900);
+    }
+
+    // ==================== THEME ====================
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const isDark = theme === "dark";
+      iconSun.classList.toggle("hidden", !isDark);
+      iconMoon.classList.toggle("hidden", isDark);
+      safeStorageSet(THEME_KEY, theme);
+    }
+
+    function initTheme() {
+      const saved = safeStorageGet(THEME_KEY);
+      if (saved === "dark" || saved === "light") {
+        applyTheme(saved);
+      } else {
+        applyTheme("dark");
+      }
+    }
+
+    btnThemeToggle.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    // ==================== MODAL & TOAST ====================
+    let modalConfirmCallback = null;
+
+    function showModal({ title, message, confirmText = "Confirm", danger = false, onConfirm }) {
+      modalTitleEl.textContent = title;
+      modalMsgEl.textContent = message;
+      modalConfirmBtn.textContent = confirmText;
+      modalConfirmBtn.className = `btn btn-sm ${danger ? "btn-danger" : "btn-primary"}`;
+      modalConfirmCallback = onConfirm;
+      modalBackdrop.classList.remove("hidden");
+      modalConfirmBtn.focus();
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.add("hidden");
+      modalConfirmCallback = null;
+    }
+
+    modalCancelBtn.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+    modalConfirmBtn.addEventListener("click", () => {
+      const cb = modalConfirmCallback;
+      closeModal();
+      if (cb) cb();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !modalBackdrop.classList.contains("hidden")) {
+        closeModal();
+      }
+    });
+
+    function showToast(message) {
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.textContent = message;
+      toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(6px)";
+        toast.style.transition = "opacity 0.2s ease, transform 0.2s ease";
+        setTimeout(() => toast.remove(), 220);
+      }, 2400);
+    }
+
+    // ==================== SPEECH SYNTHESIS ====================
+    function speakWord(word) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(word);
+      utter.lang = "en-US";
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchMainView(viewName, skipSave = false) {
+      const isLearning = viewName === "learning";
+      state.activeView = isLearning ? "learning" : "exam";
+      if (!skipSave) savePrefs();
+
+      navLearningBtn.classList.toggle("active", isLearning);
+      navExamBtn.classList.toggle("active", !isLearning);
+      learningView.classList.toggle("active", isLearning);
+      examView.classList.toggle("active", !isLearning);
+
+      if (!isLearning) {
+        if (examActiveEl.classList.contains("active")) return;
+        showExamSubview("config");
+        updateExamConfigUI();
+      }
+    }
+
+    function showExamSubview(subview) {
+      examConfigEl.classList.toggle("active", subview === "config");
+      examActiveEl.classList.toggle("active", subview === "active");
+      examResultsEl.classList.toggle("active", subview === "results");
+    }
+
+    navLearningBtn.addEventListener("click", () => switchMainView("learning"));
+    navExamBtn.addEventListener("click", () => switchMainView("exam"));
+    btnGoLearnFromWarning.addEventListener("click", () => switchMainView("learning"));
+
+    // ==================== LEARNING MODE ====================
+    function buildAlphaBar() {
+      const availableLetters = new Set(VOCABULARY.map((v) => v.word[0].toUpperCase()));
+      const letters = ["ALL", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
+
+      alphaBarEl.innerHTML = letters
+        .map((letter) => {
+          const disabled = letter !== "ALL" && !availableLetters.has(letter);
+          const active = state.letterFilter === letter;
+          return `<button type="button" class="alpha-btn${active ? " active" : ""}" data-letter="${letter}" ${disabled ? "disabled" : ""}>${letter === "ALL" ? "All" : letter}</button>`;
+        })
+        .join("");
+    }
+
+    alphaBarEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".alpha-btn");
+      if (!btn || btn.disabled) return;
+      state.letterFilter = btn.dataset.letter;
+      alphaBarEl.querySelectorAll(".alpha-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      savePrefs();
+      renderVocabList();
+    });
+
+    function getFilteredVocabulary() {
+      const query = state.searchQuery.trim().toLowerCase();
+
+      return VOCABULARY.filter((item) => {
+        const isCompleted = state.completedWords.has(item.word);
+        if (state.filter === "completed" && !isCompleted) return false;
+        if (state.filter === "pending" && isCompleted) return false;
+        if (state.letterFilter !== "ALL" && item.word[0].toUpperCase() !== state.letterFilter) return false;
+
+        if (!query) return true;
+        const haystack = [item.word, item.meaning, ...item.synonyms, ...item.antonyms].join(" ").toLowerCase();
+        return haystack.includes(query);
+      });
+    }
+
+    function updateStatsUI(animate = false) {
+      const total = VOCABULARY.length;
+      const completed = state.completedWords.size;
+      const remaining = total - completed;
+      const pct = total ? Math.round((completed / total) * 100) : 0;
+
+      statCompleted.textContent = completed;
+      statRemaining.textContent = remaining;
+      statTotal.textContent = total;
+      learningProgressPct.textContent = `${pct}%`;
+      learningProgressBar.style.width = `${pct}%`;
+      globalProgressText.textContent = `${completed} / ${total} Studied`;
+
+      if (animate) {
+        statCompleted.classList.remove("bump");
+        void statCompleted.offsetWidth;
+        statCompleted.classList.add("bump");
+      }
+    }
+
+    function updateVisibleCountText() {
+      const filtered = getFilteredVocabulary();
+      visibleCountText.textContent = `Showing ${filtered.length} of ${VOCABULARY.length} words`;
+      alphaStatusText.textContent = state.letterFilter === "ALL" ? "" : `Letter: ${state.letterFilter}`;
+
+      if (filtered.length === 0) {
+        vocabListEl.innerHTML = "";
+        emptySearchState.classList.remove("hidden");
+      } else {
+        emptySearchState.classList.add("hidden");
+      }
+    }
+
+    const SPEAKER_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`;
+    const CHECK_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+    function renderVocabList() {
+      const filtered = getFilteredVocabulary();
+      visibleCountText.textContent = `Showing ${filtered.length} of ${VOCABULARY.length} words`;
+      alphaStatusText.textContent = state.letterFilter === "ALL" ? "" : `Letter: ${state.letterFilter}`;
+
+      vocabListEl.classList.toggle("hide-answers", state.hideAnswers);
+
+      if (filtered.length === 0) {
+        vocabListEl.innerHTML = "";
+        emptySearchState.classList.remove("hidden");
+        return;
+      }
+
+      emptySearchState.classList.add("hidden");
+      const fragment = document.createDocumentFragment();
+
+      filtered.forEach((item, index) => {
+        const isCompleted = state.completedWords.has(item.word);
+        const row = document.createElement("div");
+        row.className = `vocab-row${isCompleted ? " completed" : ""}`;
+        row.dataset.word = item.word;
+        row.style.setProperty("--row-index", index);
+
+        const synHtml = item.synonyms.length
+          ? item.synonyms.map((s) => `<span class="chip chip-syn">${escapeHtml(s)}</span>`).join("")
+          : `<span class="chip-empty">—</span>`;
+
+        const antHtml = item.antonyms.length
+          ? item.antonyms.map((a) => `<span class="chip chip-ant">${escapeHtml(a)}</span>`).join("")
+          : `<span class="chip-empty">—</span>`;
+
+        row.innerHTML = `
+          <div class="vocab-check-wrap">
+            <label class="custom-check" aria-label="Mark ${escapeHtml(item.word)} as completed">
+              <input type="checkbox" class="vocab-checkbox" ${isCompleted ? "checked" : ""} />
+              <span class="check-box">${CHECK_SVG}</span>
+            </label>
+          </div>
+          <div class="col-word">
+            <div class="word-cell-top">
+              <span class="word-title">${escapeHtml(item.word)}</span>
+              <button type="button" class="speak-btn" data-speak="${escapeHtml(item.word)}" title="Listen" aria-label="Pronounce ${escapeHtml(item.word)}">${SPEAKER_SVG}</button>
+            </div>
+            <div class="word-meaning">${escapeHtml(item.meaning)}</div>
+          </div>
+          <div class="col-syn">
+            <div class="chip-list">${synHtml}</div>
+          </div>
+          <div class="col-ant">
+            <div class="chip-list">${antHtml}</div>
+          </div>
+        `;
+
+        fragment.appendChild(row);
+      });
+
+      vocabListEl.innerHTML = "";
+      vocabListEl.appendChild(fragment);
+    }
+
+    function spawnRowRipple(row, clickEvent) {
+      const rect = row.getBoundingClientRect();
+      let x, y;
+      if (clickEvent && typeof clickEvent.clientX === "number" && clickEvent.clientX !== 0) {
+        x = clickEvent.clientX - rect.left;
+        y = clickEvent.clientY - rect.top;
+      } else {
+        const checkBox = row.querySelector(".check-box");
+        if (checkBox) {
+          const cRect = checkBox.getBoundingClientRect();
+          x = cRect.left - rect.left + cRect.width / 2;
+          y = cRect.top - rect.top + cRect.height / 2;
+        } else {
+          x = rect.width / 2;
+          y = rect.height / 2;
+        }
+      }
+
+      const size = Math.max(rect.width, rect.height) * 1.45;
+      const ripple = document.createElement("span");
+      ripple.className = "row-ripple";
+      ripple.style.width = `${size}px`;
+      ripple.style.height = `${size}px`;
+      ripple.style.left = `${x - size / 2}px`;
+      ripple.style.top = `${y - size / 2}px`;
+      row.appendChild(ripple);
+      ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+    }
+
+    function handleWordCompletionChange(row, isCompleted, clickEvent = null) {
+      const word = row.dataset.word;
+
+      // Cancel pending leave transition if the user quickly clicks again
+      if (row._removeTimer) {
+        clearTimeout(row._removeTimer);
+        row._removeTimer = null;
+      }
+      row.classList.remove("row-leaving");
+      row.style.height = "";
+
+      if (isCompleted) {
+        state.completedWords.add(word);
+        row.classList.add("completed");
+        row.classList.remove("just-uncompleted", "just-completed");
+        void row.offsetWidth;
+        row.classList.add("just-completed");
+      } else {
+        state.completedWords.delete(word);
+        row.classList.remove("completed", "just-completed", "just-uncompleted");
+        void row.offsetWidth;
+        row.classList.add("just-uncompleted");
+      }
+
+      spawnRowRipple(row, clickEvent);
+      saveCompletedWords();
+      updateStatsUI(true);
+
+      const shouldLeaveFilter =
+        (state.filter === "pending" && isCompleted) ||
+        (state.filter === "completed" && !isCompleted);
+
+      if (shouldLeaveFilter) {
+        row._removeTimer = setTimeout(() => {
+          if (!row.isConnected) return;
+          row.style.height = `${row.offsetHeight}px`;
+          void row.offsetHeight;
+          row.classList.add("row-leaving");
+          row.style.height = "0px";
+          row._removeTimer = setTimeout(() => {
+            if (!row.isConnected) return;
+            row.remove();
+            updateVisibleCountText();
+          }, 250);
+        }, 280);
+      }
+    }
+
+    // Native checkbox change (from direct checkbox click or keyboard Space)
+    vocabListEl.addEventListener("change", (e) => {
+      if (!e.target.classList.contains("vocab-checkbox")) return;
+      const row = e.target.closest(".vocab-row");
+      if (!row) return;
+      handleWordCompletionChange(row, e.target.checked, null);
+    });
+
+    // Click anywhere on a row to tick/untick
+    vocabListEl.addEventListener("click", (e) => {
+      const speakBtn = e.target.closest(".speak-btn");
+      if (speakBtn) {
+        e.stopPropagation();
+        speakWord(speakBtn.dataset.speak);
+        return;
+      }
+
+      // Let native <label class="custom-check"> handle its own toggle via the change event
+      if (e.target.closest(".custom-check")) {
+        return;
+      }
+
+      // Don't toggle if user dragged to select text
+      const sel = window.getSelection();
+      if (sel && sel.toString().trim().length > 0) {
+        return;
+      }
+
+      // On touch devices with Hide Answers on, first tap on a blurred column peeks it
+      const canHover = window.matchMedia && window.matchMedia("(hover: hover)").matches;
+      if (state.hideAnswers && !canHover) {
+        const answerCol = e.target.closest(".col-syn, .col-ant");
+        if (answerCol && !answerCol.classList.contains("peeked")) {
+          answerCol.classList.add("peeked");
+          return;
+        }
+      }
+
+      const row = e.target.closest(".vocab-row");
+      if (!row || row.classList.contains("row-leaving")) return;
+
+      const checkbox = row.querySelector(".vocab-checkbox");
+      if (!checkbox) return;
+
+      checkbox.checked = !checkbox.checked;
+      handleWordCompletionChange(row, checkbox.checked, e);
+    });
+
+    function syncClearSearchButton() {
+      clearSearchBtn.classList.toggle("visible", searchInput.value.length > 0);
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      syncClearSearchButton();
+      renderVocabList();
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      state.searchQuery = "";
+      syncClearSearchButton();
+      renderVocabList();
+      searchInput.focus();
+    });
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.filter = btn.dataset.filter;
+        savePrefs();
+        renderVocabList();
+      });
+    });
+
+    toggleHideAnswers.addEventListener("change", (e) => {
+      state.hideAnswers = e.target.checked;
+      savePrefs();
+      vocabListEl.classList.toggle("hide-answers", state.hideAnswers);
+      if (!state.hideAnswers) {
+        vocabListEl.querySelectorAll(".peeked").forEach((el) => el.classList.remove("peeked"));
+      }
+    });
+
+    btnCheckVisible.addEventListener("click", () => {
+      const visible = getFilteredVocabulary();
+      if (visible.length === 0) return;
+
+      visible.forEach((item) => state.completedWords.add(item.word));
+      saveCompletedWords();
+      updateStatsUI(true);
+
+      if (state.filter === "all") {
+        const rows = [...vocabListEl.querySelectorAll(".vocab-row")];
+        rows.forEach((row, i) => {
+          const cb = row.querySelector(".vocab-checkbox");
+          if (cb && !cb.checked) {
+            cb.checked = true;
+            row.classList.add("completed");
+            if (i < 16) {
+              setTimeout(() => {
+                if (!row.isConnected) return;
+                row.classList.remove("just-completed");
+                void row.offsetWidth;
+                row.classList.add("just-completed");
+              }, i * 24);
+            }
+          }
+        });
+      } else {
+        renderVocabList();
+      }
+      showToast(`Ticked ${visible.length} visible word(s).`);
+    });
+
+    btnUncheckVisible.addEventListener("click", () => {
+      const visible = getFilteredVocabulary();
+      if (visible.length === 0) return;
+
+      visible.forEach((item) => state.completedWords.delete(item.word));
+      saveCompletedWords();
+      updateStatsUI(true);
+
+      if (state.filter === "all") {
+        vocabListEl.querySelectorAll(".vocab-row").forEach((row) => {
+          const cb = row.querySelector(".vocab-checkbox");
+          if (cb) cb.checked = false;
+          row.classList.remove("completed", "just-completed");
+        });
+      } else {
+        renderVocabList();
+      }
+      showToast(`Unticked ${visible.length} visible word(s).`);
+    });
+
+    btnResetProgress.addEventListener("click", () => {
+      if (state.completedWords.size === 0) return;
+      showModal({
+        title: "Reset All Progress?",
+        message: `This will untick all ${state.completedWords.size} completed words. Your exam eligibility will be cleared until you tick words again.`,
+        confirmText: "Reset All",
+        danger: true,
+        onConfirm: () => {
+          state.completedWords.clear();
+          saveCompletedWords();
+          updateStatsUI(true);
+          renderVocabList();
+          showToast("All study progress reset.");
+        }
+      });
+    });
+
+    // ==================== EXAM CONFIGURATION ====================
+    function getEligibleWords(mode) {
+      const ticked = VOCABULARY.filter((item) => state.completedWords.has(item.word));
+      switch (mode) {
+        case "synonym":
+          return ticked.filter((item) => item.synonyms.length > 0);
+        case "antonym":
+          return ticked.filter((item) => item.antonyms.length > 0);
+        case "both":
+          return ticked.filter((item) => item.synonyms.length > 0 && item.antonyms.length > 0);
+        case "mixed":
+        default:
+          return ticked.filter((item) => item.synonyms.length > 0 || item.antonyms.length > 0);
+      }
+    }
+
+    function syncCountInputs(value, max) {
+      const clamped = Math.min(Math.max(1, value), max);
+      state.exam.requestedCount = clamped;
+      questionCountInput.value = clamped;
+      questionCountSlider.value = clamped;
+    }
+
+    function updateExamHistoryUI() {
+      const { totalExams, bestScore, lastScore } = state.examHistory;
+      if (totalExams > 0) {
+        examHistoryBar.classList.remove("hidden");
+        histTotalEl.textContent = totalExams;
+        histBestEl.textContent = `${bestScore}%`;
+        histLastEl.textContent = `${lastScore}%`;
+      } else {
+        examHistoryBar.classList.add("hidden");
+      }
+    }
+
+    function updateResumeExamBanner() {
+      const saved = loadExamSession();
+      if (saved) {
+        resumeExamBanner.classList.remove("hidden");
+        resumeExamDesc.textContent = `Question ${saved.currentIndex + 1} of ${saved.questions.length} • Elapsed ${formatDuration(saved.elapsedSeconds)}`;
+      } else {
+        resumeExamBanner.classList.add("hidden");
+      }
+    }
+
+    function updateExamConfigUI() {
+      const mode = state.exam.mode;
+      const eligible = getEligibleWords(mode);
+      const totalTicked = state.completedWords.size;
+
+      eligibleCountEl.textContent = eligible.length;
+      noTickedWarning.classList.toggle("hidden", totalTicked > 0);
+
+      updateResumeExamBanner();
+      updateExamHistoryUI();
+
+      if (eligible.length === 0) {
+        questionCountInput.value = 0;
+        questionCountInput.max = 0;
+        questionCountSlider.max = 0;
+        questionCountSlider.value = 0;
+        questionCountInput.disabled = true;
+        questionCountSlider.disabled = true;
+        btnStartExam.disabled = true;
+      } else {
+        questionCountInput.disabled = false;
+        questionCountSlider.disabled = false;
+        questionCountInput.max = eligible.length;
+        questionCountSlider.max = eligible.length;
+        syncCountInputs(state.exam.requestedCount || 10, eligible.length);
+        btnStartExam.disabled = false;
+      }
+    }
+
+    modeRadios.forEach((radio) => {
+      radio.addEventListener("change", (e) => {
+        state.exam.mode = e.target.value;
+        savePrefs();
+        updateExamConfigUI();
+      });
+    });
+
+    questionCountInput.addEventListener("input", (e) => {
+      const eligible = getEligibleWords(state.exam.mode);
+      const val = parseInt(e.target.value, 10);
+      if (!Number.isNaN(val) && eligible.length > 0) {
+        const clamped = Math.min(Math.max(1, val), eligible.length);
+        state.exam.requestedCount = clamped;
+        questionCountSlider.value = clamped;
+        savePrefs();
+      }
+    });
+
+    questionCountInput.addEventListener("blur", () => {
+      const eligible = getEligibleWords(state.exam.mode);
+      if (eligible.length > 0) {
+        const val = parseInt(questionCountInput.value, 10);
+        syncCountInputs(Number.isNaN(val) ? state.exam.requestedCount : val, eligible.length);
+        savePrefs();
+      }
+    });
+
+    questionCountSlider.addEventListener("input", (e) => {
+      const val = parseInt(e.target.value, 10);
+      state.exam.requestedCount = val;
+      questionCountInput.value = val;
+      savePrefs();
+    });
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const eligible = getEligibleWords(state.exam.mode);
+        if (eligible.length === 0) return;
+        const val = btn.dataset.count === "max"
+          ? eligible.length
+          : parseInt(btn.dataset.count, 10);
+        syncCountInputs(val, eligible.length);
+        savePrefs();
+      });
+    });
+
+    toggleShowMeaningHint.addEventListener("change", (e) => {
+      state.exam.showMeaningHint = e.target.checked;
+      savePrefs();
+    });
+
+    btnResumeExam.addEventListener("click", () => {
+      const saved = loadExamSession();
+      if (!saved) {
+        updateResumeExamBanner();
+        return;
+      }
+      restoreExamSession(saved);
+    });
+
+    btnDiscardExam.addEventListener("click", () => {
+      clearExamSession();
+      updateResumeExamBanner();
+      showToast("Saved exam discarded.");
+    });
+
+    btnClearHistory.addEventListener("click", () => {
+      state.examHistory = { totalExams: 0, bestScore: 0, lastScore: 0 };
+      safeStorageRemove(EXAM_HISTORY_KEY);
+      updateExamHistoryUI();
+      showToast("Exam statistics cleared.");
+    });
+
+    // ==================== EXAM ENGINE ====================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatDuration(totalSec) {
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function startTimer(initialElapsed = 0) {
+      stopTimer();
+      state.exam.elapsedSeconds = initialElapsed;
+      state.exam.startTime = Date.now() - initialElapsed * 1000;
+      examTimerText.textContent = formatDuration(state.exam.elapsedSeconds);
+      state.exam.timerId = setInterval(() => {
+        state.exam.elapsedSeconds = Math.floor((Date.now() - state.exam.startTime) / 1000);
+        examTimerText.textContent = formatDuration(state.exam.elapsedSeconds);
+        if (state.exam.elapsedSeconds % 5 === 0) {
+          saveExamSession();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.exam.timerId) {
+        clearInterval(state.exam.timerId);
+        state.exam.timerId = null;
+      }
+    }
+
+    function restoreExamSession(session) {
+      state.exam.mode = session.mode;
+      state.exam.showMeaningHint = session.showMeaningHint;
+      state.exam.questions = session.questions;
+      state.exam.currentIndex = session.currentIndex;
+      state.exam.results = null;
+      state.exam.reviewFilter = "all";
+
+      showExamSubview("active");
+      startTimer(session.elapsedSeconds || 0);
+      renderActiveQuestion();
+    }
+
+    function launchExamWithWords(wordItems) {
+      const mode = state.exam.mode;
+
+      state.exam.questions = shuffleArray(wordItems).map((item) => {
+        let askType = mode;
+        if (mode === "mixed") {
+          if (item.synonyms.length > 0 && item.antonyms.length > 0) {
+            askType = Math.random() < 0.5 ? "synonym" : "antonym";
+          } else {
+            askType = item.synonyms.length > 0 ? "synonym" : "antonym";
+          }
+        }
+
+        return {
+          word: item.word,
+          meaning: item.meaning,
+          askType,
+          synonyms: item.synonyms,
+          antonyms: item.antonyms,
+          userAnswer: "",
+          userSynAnswer: "",
+          userAntAnswer: ""
+        };
+      });
+
+      state.exam.currentIndex = 0;
+      state.exam.results = null;
+      state.exam.reviewFilter = "all";
+
+      showExamSubview("active");
+      startTimer(0);
+      saveExamSession();
+      renderActiveQuestion();
+    }
+
+    function startExam() {
+      const mode = state.exam.mode;
+      const eligible = getEligibleWords(mode);
+      if (eligible.length === 0) return;
+
+      const count = Math.min(
+        Math.max(1, parseInt(questionCountInput.value, 10) || 1),
+        eligible.length
+      );
+      state.exam.requestedCount = count;
+      savePrefs();
+
+      const selectedWords = shuffleArray(eligible).slice(0, count);
+      launchExamWithWords(selectedWords);
+    }
+
+    function saveCurrentInputs() {
+      const q = state.exam.questions[state.exam.currentIndex];
+      if (!q) return;
+
+      if (q.askType === "both") {
+        q.userSynAnswer = answerBothSynInput.value;
+        q.userAntAnswer = answerBothAntInput.value;
+      } else {
+        q.userAnswer = answerSingleInput.value;
+      }
+      saveExamSession();
+    }
+
+    function isQuestionAnswered(q) {
+      if (q.askType === "both") {
+        return q.userSynAnswer.trim() !== "" || q.userAntAnswer.trim() !== "";
+      }
+      return q.userAnswer.trim() !== "";
+    }
+
+    function renderActiveQuestion() {
+      const { questions, currentIndex, mode, showMeaningHint } = state.exam;
+      const q = questions[currentIndex];
+      const total = questions.length;
+
+      const modeNames = {
+        synonym: "Synonym Only",
+        antonym: "Antonym Only",
+        mixed: "Mixed Mode",
+        both: "Both (Synonym & Antonym)"
+      };
+
+      examModeBadge.textContent = modeNames[mode];
+      examProgressLabel.textContent = `Question ${currentIndex + 1} of ${total}`;
+      examProgressBar.style.width = `${Math.round(((currentIndex + 1) / total) * 100)}%`;
+
+      questionDotsEl.innerHTML = questions
+        .map((item, idx) => {
+          const classes = ["q-dot", "tabular"];
+          if (idx === currentIndex) classes.push("current");
+          else if (isQuestionAnswered(item)) classes.push("answered");
+          return `<button type="button" class="${classes.join(" ")}" data-index="${idx}">${idx + 1}</button>`;
+        })
+        .join("");
+
+      questionCardEl.classList.remove("q-anim");
+      void questionCardEl.offsetWidth;
+      questionCardEl.classList.add("q-anim");
+
+      questionWordEl.textContent = q.word;
+
+      if (showMeaningHint) {
+        questionMeaningEl.textContent = `Meaning: ${q.meaning}`;
+        questionMeaningEl.classList.remove("hidden");
+      } else {
+        questionMeaningEl.classList.add("hidden");
+      }
+
+      if (q.askType === "both") {
+        questionTypeLabel.textContent = "Write BOTH Synonym & Antonym";
+        singleInputGroup.classList.add("hidden");
+        dualInputGroup.classList.remove("hidden");
+        answerBothSynInput.value = q.userSynAnswer;
+        answerBothAntInput.value = q.userAntAnswer;
+        answerBothSynInput.focus();
+      } else {
+        const isSyn = q.askType === "synonym";
+        questionTypeLabel.textContent = isSyn ? "Write a Synonym" : "Write an Antonym";
+        singleInputLabel.textContent = isSyn ? "Synonym" : "Antonym";
+        answerSingleInput.placeholder = isSyn ? "Type a synonym..." : "Type an antonym...";
+        dualInputGroup.classList.add("hidden");
+        singleInputGroup.classList.remove("hidden");
+        answerSingleInput.value = q.userAnswer;
+        answerSingleInput.focus();
+      }
+
+      btnPrevQ.disabled = currentIndex === 0;
+      btnNextQ.classList.toggle("hidden", currentIndex === total - 1);
+    }
+
+    // Live-save typed exam answers to localStorage
+    [answerSingleInput, answerBothSynInput, answerBothAntInput].forEach((inputEl) => {
+      inputEl.addEventListener("input", () => {
+        saveCurrentInputs();
+      });
+    });
+
+  
+    btnSpeakQuestion.addEventListener("click", () => {
+      const q = state.exam.questions[state.exam.currentIndex];
+      if (q) speakWord(q.word);
+    });
+
+    questionDotsEl.addEventListener("click", (e) => {
+      if (!e.target.classList.contains("q-dot")) return;
+      saveCurrentInputs();
+      state.exam.currentIndex = parseInt(e.target.dataset.index, 10);
+      renderActiveQuestion();
+    });
+
+    btnPrevQ.addEventListener("click", () => {
+      saveCurrentInputs();
+      if (state.exam.currentIndex > 0) {
+        state.exam.currentIndex--;
+        renderActiveQuestion();
+      }
+    });
+
+    btnNextQ.addEventListener("click", () => {
+      saveCurrentInputs();
+      if (state.exam.currentIndex < state.exam.questions.length - 1) {
+        state.exam.currentIndex++;
+        renderActiveQuestion();
+      }
+    });
+
+    questionForm.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      if (!modalBackdrop.classList.contains("hidden")) return;
+      e.preventDefault();
+
+      const q = state.exam.questions[state.exam.currentIndex];
+      if (q.askType === "both" && document.activeElement === answerBothSynInput) {
+        answerBothAntInput.focus();
+        return;
+      }
+
+      saveCurrentInputs();
+      if (state.exam.currentIndex < state.exam.questions.length - 1) {
+        state.exam.currentIndex++;
+        renderActiveQuestion();
+      } else {
+        handleSubmitExam();
+      }
+    });
+
+    btnQuitExam.addEventListener("click", () => {
+      showModal({
+        title: "Exit Examination?",
+        message: "Your current answers and timer will be lost.",
+        confirmText: "Exit Exam",
+        danger: true,
+        onConfirm: () => {
+          stopTimer();
+          showExamSubview("config");
+          updateExamConfigUI();
+        }
+      });
+    });
+
+    btnStartExam.addEventListener("click", startExam);
+    btnSubmitExam.addEventListener("click", handleSubmitExam);
+
+    // ==================== EVALUATION & RESULTS ====================
+    function normalizeText(str) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[.!?]+$/g, "")
+        .replace(/\s+/g, " ");
+    }
+
+    function evaluateSingleResponse(userRaw, acceptedList) {
+      const trimmed = userRaw.trim();
+      if (!trimmed) {
+        return { status: "unanswered", isCorrect: false };
+      }
+
+      const acceptedSet = new Set();
+      acceptedList.forEach((ans) => {
+        const norm = normalizeText(ans);
+        acceptedSet.add(norm);
+        if (SPELLING_EQUIVALENTS[norm]) {
+          acceptedSet.add(SPELLING_EQUIVALENTS[norm]);
+        }
+      });
+
+      const userTokens = trimmed
+        .split(/[,;/]+/)
+        .map(normalizeText)
+        .filter(Boolean);
+
+      if (userTokens.length === 0) {
+        return { status: "unanswered", isCorrect: false };
+      }
+
+      const allValid = userTokens.every((token) => acceptedSet.has(token));
+      return {
+        status: allValid ? "correct" : "incorrect",
+        isCorrect: allValid
+      };
+    }
+
+    function handleSubmitExam() {
+      saveCurrentInputs();
+
+      const unansweredCount = state.exam.questions.filter((q) => {
+        if (q.askType === "both") {
+          return !q.userSynAnswer.trim() || !q.userAntAnswer.trim();
+        }
+        return !q.userAnswer.trim();
+      }).length;
+
+      if (unansweredCount > 0) {
+        showModal({
+          title: "Submit Incomplete Exam?",
+          message: `You still have ${unansweredCount} incomplete or unanswered question(s). Do you want to submit now?`,
+          confirmText: "Submit Exam",
+          danger: false,
+          onConfirm: finalizeExamResults
+        });
+      } else {
+        finalizeExamResults();
+      }
+    }
+
+    function finalizeExamResults() {
+      stopTimer();
+
+      let earnedPoints = 0;
+      let totalPoints = 0;
+      let correctCount = 0;
+      let incorrectCount = 0;
+      let unansweredQuestions = 0;
+
+      const evaluated = state.exam.questions.map((q) => {
+        if (q.askType === "both") {
+          totalPoints += 2;
+          const synEval = evaluateSingleResponse(q.userSynAnswer, q.synonyms);
+          const antEval = evaluateSingleResponse(q.userAntAnswer, q.antonyms);
+
+          if (synEval.isCorrect) earnedPoints += 1;
+          if (antEval.isCorrect) earnedPoints += 1;
+
+          let overallStatus;
+          if (synEval.status === "unanswered" && antEval.status === "unanswered") {
+            overallStatus = "unanswered";
+            unansweredQuestions++;
+          } else if (synEval.isCorrect && antEval.isCorrect) {
+            overallStatus = "correct";
+            correctCount++;
+          } else if (synEval.isCorrect || antEval.isCorrect) {
+            overallStatus = "partial";
+            incorrectCount++;
+          } else {
+            overallStatus = "incorrect";
+            incorrectCount++;
+          }
+
+          return { ...q, overallStatus, synEval, antEval };
+        } else {
+          totalPoints += 1;
+          const accepted = q.askType === "synonym" ? q.synonyms : q.antonyms;
+          const res = evaluateSingleResponse(q.userAnswer, accepted);
+
+          if (res.isCorrect) {
+            earnedPoints += 1;
+            correctCount++;
+          } else if (res.status === "unanswered") {
+            unansweredQuestions++;
+          } else {
+            incorrectCount++;
+          }
+
+          return { ...q, overallStatus: res.status, accepted };
+        }
+      });
+
+      const percentage = totalPoints > 0 ? Math.round((earnedPoints / totalPoints) * 100) : 0;
+
+      state.exam.results = {
+        earnedPoints,
+        totalPoints,
+        percentage,
+        correctCount,
+        incorrectCount,
+        unansweredQuestions,
+        duration: state.exam.elapsedSeconds,
+        items: evaluated
+      };
+
+      showExamSubview("results");
+      renderResults();
+    }
+
+    function renderResults() {
+      const res = state.exam.results;
+      if (!res) return;
+
+      resultPercentageEl.textContent = `${res.percentage}%`;
+      resultScoreTextEl.textContent = `You scored ${res.earnedPoints} out of ${res.totalPoints} marks across ${state.exam.questions.length} question(s).`;
+      resCorrectEl.textContent = res.correctCount;
+      resIncorrectEl.textContent = res.incorrectCount;
+      resUnansweredEl.textContent = res.unansweredQuestions;
+      resTimeEl.textContent = formatDuration(res.duration);
+
+      // Animate circular ring
+      const circumference = 314.16;
+      const offset = circumference - (res.percentage / 100) * circumference;
+      scoreRingCircle.style.strokeDashoffset = circumference;
+      requestAnimationFrame(() => {
+        scoreRingCircle.style.strokeDashoffset = offset;
+      });
+
+      if (res.percentage >= 80) {
+        resultHeadingEl.textContent = "Excellent Mastery!";
+        scoreRingCircle.style.stroke = "var(--success)";
+      } else if (res.percentage >= 50) {
+        resultHeadingEl.textContent = "Good Effort — Keep Going";
+        scoreRingCircle.style.stroke = "var(--primary)";
+      } else {
+        resultHeadingEl.textContent = "Needs More Revision";
+        scoreRingCircle.style.stroke = "var(--danger)";
+      }
+
+      const missedCount = res.items.filter((i) => i.overallStatus !== "correct").length;
+      btnRetryMissed.classList.toggle("hidden", missedCount === 0);
+
+      reviewFilterBtns.forEach((b) => {
+        b.classList.toggle("active", b.dataset.rfilter === state.exam.reviewFilter);
+      });
+
+      renderReviewList();
+    }
+
+    function renderReviewList() {
+      const { items } = state.exam.results;
+      const filter = state.exam.reviewFilter;
+
+      const filtered = items.filter((item) => {
+        if (filter === "correct") return item.overallStatus === "correct";
+        if (filter === "incorrect") return item.overallStatus !== "correct";
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        reviewListEl.innerHTML = `<div class="empty-state"><p>No items in this category.</p></div>`;
+        return;
+      }
+
+      const badgeMap = {
+        correct: `<span class="badge badge-success">Correct</span>`,
+        incorrect: `<span class="badge badge-danger">Incorrect</span>`,
+        unanswered: `<span class="badge badge-muted">Unanswered</span>`,
+        partial: `<span class="badge badge-warning">Partial (1/2)</span>`
+      };
+
+      reviewListEl.innerHTML = filtered
+        .map((item) => {
+          if (item.askType === "both") {
+            const synUser = item.userSynAnswer.trim() || "— (No answer)";
+            const antUser = item.userAntAnswer.trim() || "— (No answer)";
+            return `
+              <div class="review-item status-${item.overallStatus}">
+                <div class="review-item-top">
+                  <div>
+                    <span class="review-word">${escapeHtml(item.word)}</span>
+                    <span class="review-meaning">(${escapeHtml(item.meaning)})</span>
+                  </div>
+                  <div>
+                    <span class="badge badge-primary">Both</span>
+                    ${badgeMap[item.overallStatus]}
+                  </div>
+                </div>
+                <div class="review-details">
+                  <div class="review-box">
+                    <div class="review-box-label">Synonym — Your Answer ${item.synEval.isCorrect ? "✓" : "✗"}</div>
+                    <div>${escapeHtml(synUser)}</div>
+                    <div class="review-box-label" style="margin-top:8px;">Accepted Synonyms</div>
+                    <div><strong>${escapeHtml(item.synonyms.join(", "))}</strong></div>
+                  </div>
+                  <div class="review-box">
+                    <div class="review-box-label">Antonym — Your Answer ${item.antEval.isCorrect ? "✓" : "✗"}</div>
+                    <div>${escapeHtml(antUser)}</div>
+                    <div class="review-box-label" style="margin-top:8px;">Accepted Antonyms</div>
+                    <div><strong>${escapeHtml(item.antonyms.join(", "))}</strong></div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          const typeLabel = item.askType === "synonym" ? "Synonym" : "Antonym";
+          const userDisplay = item.userAnswer.trim() || "— (No answer)";
+          return `
+            <div class="review-item status-${item.overallStatus}">
+              <div class="review-item-top">
+                <div>
+                  <span class="review-word">${escapeHtml(item.word)}</span>
+                  <span class="review-meaning">(${escapeHtml(item.meaning)})</span>
+                </div>
+                <div>
+                  <span class="badge badge-primary">${typeLabel}</span>
+                  ${badgeMap[item.overallStatus]}
+                </div>
+              </div>
+              <div class="review-details">
+                <div class="review-box">
+                  <div class="review-box-label">Your Answer</div>
+                  <div>${escapeHtml(userDisplay)}</div>
+                </div>
+                <div class="review-box">
+                  <div class="review-box-label">Correct ${typeLabel}(s)</div>
+                  <div><strong>${escapeHtml(item.accepted.join(", "))}</strong></div>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    reviewFilterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.exam.reviewFilter = btn.dataset.rfilter;
+        renderResults();
+      });
+    });
+
+    btnRetryExam.addEventListener("click", startExam);
+
+    btnRetryMissed.addEventListener("click", () => {
+      if (!state.exam.results) return;
+      // Only re-test missed words that remain ticked in completedWords
+      const missedWords = new Set(
+        state.exam.results.items
+          .filter((item) => item.overallStatus !== "correct" && state.completedWords.has(item.word))
+          .map((item) => item.word)
+      );
+      const wordItems = VOCABULARY.filter((v) => missedWords.has(v.word));
+      if (wordItems.length > 0) {
+        launchExamWithWords(wordItems);
+      } else {
+        showToast("No ticked missed words available to retry.");
+      }
+    });
+
+    btnNewConfig.addEventListener("click", () => {
+      showExamSubview("config");
+      updateExamConfigUI();
+    });
+
+    btnBackToLearning.addEventListener("click", () => {
+      showExamSubview("config");
+      switchMainView("learning");
+    });
+
+    // ==================== UTILITIES & INIT ====================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function init() {
+      initTheme();
+      buildAlphaBar();
+      updateStatsUI();
+      renderVocabList();
+      updateExamConfigUI();
+    }
+
+    init();
+  </script>
+</body>
+</html>
